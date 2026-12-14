@@ -1,0 +1,84 @@
+.ag-field { display: flex; align-items: center; gap: 0.6rem; flex: 1 1 100%; min-width: 0; }
+.ag-field input { flex: 1; min-width: 0; font: 500 0.9rem var(--f-mono); color: var(--ink); background: var(--panel); border: 1.5px solid var(--rule); border-radius: 9px; padding: 0.45rem 0.6rem; }
+.ag-field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- one reading column: step text, then the scene, then its readouts, then the controls, then Next ---------- */
+.main { grid-template-columns: 15.5rem minmax(0, 1fr); }
+.lesson { overflow-y: auto; gap: 10px; width: 100%; max-width: 1180px; margin: 0 auto; }
+.lesson-head { padding: 0.5rem 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; flex: none; }
+.lesson-head .head-row { flex: 1; margin: 0; }
+.lesson-head h1 { font-size: 1.15rem; }
+.lesson-head .blurb { display: none; }
+
+.step-card { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; padding: 0.7rem 1.1rem 0.75rem; border-left: 5px solid var(--accent); }
+.step-card .step-top { grid-column: 2; grid-row: 1; }
+.step-card h2 { grid-column: 1; grid-row: 1; margin: 0; }
+.step-card .step-text, .step-card .callout, .step-card .changes { grid-column: 1 / -1; }
+.step-card .step-text { margin-top: 0.3rem; }
+.step-card .step-text p { display: inline; margin: 0; font-size: 1rem; }
+.step-card .step-text p + p::before { content: " "; }
+.step-card .callout { margin: 0.5rem 0 0; padding: 0.4rem 0.7rem; }
+.step-card .changes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; margin-top: 0.45rem; }
+.step-card .changes h4 { margin: 0; }
+.step-card .changes ul { flex-direction: row; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0; }
+
+.stage-card { flex: 1 0 auto; }
+.stage { order: 1; min-height: 270px; }
+.stage-top { order: 2; padding: 0 10px 10px; }
+.try-box { order: 3; }
+.timeline { order: 4; }
+.flow-nav { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.6rem; }
+.flow-nav .keys { flex: 1; margin: 0; }
+.flow-nav .btn { flex: 0 1 auto; }
+.flow-nav .btn.next { min-width: 14rem; }
+
+.course .learn-card { border: 0; border-top: 1.5px solid var(--rule); border-radius: 0; background: none; }
+
+@media (max-width: 1320px) { .main { grid-template-columns: 13.5rem minmax(0, 1fr); } }
+@media (max-width: 1099px) {
+  .lesson { overflow: visible; max-width: none; }
+  .step-card { order: 2; grid-template-columns: minmax(0, 1fr); }
+  .step-card .step-top { grid-column: 1; grid-row: 1; }
+  .step-card h2 { grid-row: 2; margin-top: 0.4rem; }
+  .stage-card { order: 3; }
+  .stage { min-height: 0; }
+  .flow-nav { display: none; }
+}
+
+/* ---------- wide screens: read on the left, watch on the right. The scene takes the full height, nothing sits empty ---------- */
+@media (min-width: 1100px) {
+  .lesson { max-width: none; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 21.5rem; grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 10px 12px; }
+  .lesson-head { display: none; }
+  .stage-card { display: contents; }
+  .step-card { grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr); padding: 0.9rem 1.1rem 1rem; }
+  .step-card .step-top { grid-column: 1; grid-row: 1; }
+  .step-card h2 { grid-column: 1; grid-row: 2; margin-top: 0.55rem; }
+  .step-card .step-text { margin-top: 0.45rem; }
+  .step-card .step-text p { font-size: 1.02rem; line-height: 1.5; }
+  .step-card .callout { margin-top: 0.75rem; padding: 0.55rem 0.7rem; }
+  .try-box { grid-column: 2; grid-row: 2; margin: 0; }
+  .stage-top { grid-column: 2; grid-row: 3; padding: 0; align-content: start; }
+  .stage-top .metrics { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 100%; }
+  .stage-top .metric { min-width: 0; }
+  .stage-top .metric .v { white-space: normal; }
+  .stage-top .tools { flex: 1 1 100%; }
+  .stage-top .tools .tool { flex: 1; justify-content: center; }
+  .stage { grid-column: 1; grid-row: 1 / span 4; margin: 0; min-height: 0; border-radius: 16px; }
+  .timeline { grid-column: 1 / -1; grid-row: 5; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 1.2rem; padding: 0.5rem 0.8rem 0.55rem; background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; }
+  .tl-head { display: none; }
+  .flow-nav { display: contents; }
+  .flow-nav .keys { display: none; }
+  .flow-nav .btn:first-child { order: 1; }
+  .tl-track { order: 2; }
+  .flow-nav .btn.next { order: 3; min-width: 13rem; }
+}
+@media (min-width: 1100px) and (max-width: 1320px) { .lesson { grid-template-columns: minmax(0, 1fr) 18.5rem; } }
+
+/* ---------- the days of the book, above the lesson list ---------- */
+.days { display: flex; gap: 6px; padding: 0.7rem 0.8rem 0.2rem; }
+.days .day { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; padding: 0.4rem 0.5rem; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--panel); color: var(--ink-2); text-decoration: none; }
+.days .day b { font: 700 0.72rem var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.days .day i { font-size: 0.66rem; line-height: 1.2; font-style: normal; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.days a.day:hover { border-color: var(--accent); color: var(--ink); }
+.days .day.cur { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+.days .day.cur i { color: var(--ink-2); }

@@ -1,0 +1,3131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Live Agents Day 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Agentic AI, day 1, as short interactive lessons: tokens, context, structured output, tool calling and the agent loop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* ---- app.css ---- */
+
+:root {
+  --paper: #f3f5f9;
+  --ink: #15213a;
+  --ink-2: #48566e;
+  --ink-3: #75839a;
+  --rule: #d5dce8;
+  --panel: #ffffff;
+  --panel-2: #eef2f8;
+  --panel-3: #e2e8f2;
+  --stage: #fbfcfe;
+  --dot: rgba(21, 33, 58, 0.11);
+  --shadow: rgba(21, 33, 58, 0.16);
+  --lift: rgba(21, 33, 58, 0.85);
+
+  --accent: #1f5fd6;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(31, 95, 214, 0.12);
+  --next: #d6ecc9;
+  --next-ink: #15213a;
+  --live: #c96f00;
+  --live-soft: rgba(201, 111, 0, 0.14);
+  --good: #16824f;
+  --good-soft: #dcf1e5;
+  --bad: #c2352b;
+  --bad-soft: #fbe1de;
+  --warn: #a86400;
+  --warn-soft: #fbeccf;
+  --info: #2a5fb8;
+  --info-soft: #dde8fb;
+  --atom-edge: rgba(21, 33, 58, 0.55);
+
+  
+  --s-blue: #c9dcf7;
+  --s-green: #cfeedd;
+  --s-amber: #f8e0b4;
+  --s-rose: #f7d3da;
+  --s-lilac: #e2daf7;
+  --s-grey: #e4e8ef;
+  --s-glass: rgba(120, 160, 220, 0.12);
+  --s-water: #9cc7f2;
+
+  --g-matter: #d9e8fa;   --gm-matter: #2a73cf;
+  --g-measure: #d3efe1;  --gm-measure: #19905f;
+  --g-laws: #e5ddf8;     --gm-laws: #7354cc;
+  --g-mass: #f8dbe1;     --gm-mass: #c8405d;
+  --g-reaction: #fbe0cf; --gm-reaction: #d35d22;
+
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-text: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0c1320; --ink: #e6ecf6; --ink-2: #a8b6cb; --ink-3: #7a8ba5; --rule: #26344c;
+    --panel: #121b2b; --panel-2: #172236; --panel-3: #1f2c44; --stage: #0f1726;
+    --dot: rgba(200, 220, 255, 0.09); --shadow: rgba(0, 0, 0, 0.5); --lift: rgba(0, 0, 0, 0.9);
+    --accent: #6ea4ff; --accent-ink: #08101e; --accent-soft: rgba(110, 164, 255, 0.16);
+    --next: #2c4a2a; --next-ink: #e6f5dd;
+    --live: #ffb340; --live-soft: rgba(255, 179, 64, 0.15);
+    --good: #4fd394; --good-soft: #143426; --bad: #ff7b6f; --bad-soft: #3d1d1d;
+    --warn: #ffbf57; --warn-soft: #3a2b12; --info: #8ab6ff; --info-soft: #182a49;
+    --atom-edge: rgba(0, 0, 0, 0.6);
+    --s-blue: #22406b; --s-green: #1d4a37; --s-amber: #56401b; --s-rose: #552634; --s-lilac: #392f63; --s-grey: #2a3549;
+    --s-glass: rgba(140, 180, 255, 0.1); --s-water: #2f6cb0;
+    --g-matter: #152a45; --gm-matter: #69a8ff; --g-measure: #12362a; --gm-measure: #4cd39b;
+    --g-laws: #261f45; --gm-laws: #a993ff; --g-mass: #3e1d27; --gm-mass: #ff86a0; --g-reaction: #3e2518; --gm-reaction: #ff9a62;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0c1320; --ink: #e6ecf6; --ink-2: #a8b6cb; --ink-3: #7a8ba5; --rule: #26344c;
+  --panel: #121b2b; --panel-2: #172236; --panel-3: #1f2c44; --stage: #0f1726;
+  --dot: rgba(200, 220, 255, 0.09); --shadow: rgba(0, 0, 0, 0.5); --lift: rgba(0, 0, 0, 0.9);
+  --accent: #6ea4ff; --accent-ink: #08101e; --accent-soft: rgba(110, 164, 255, 0.16);
+  --next: #2c4a2a; --next-ink: #e6f5dd;
+  --live: #ffb340; --live-soft: rgba(255, 179, 64, 0.15);
+  --good: #4fd394; --good-soft: #143426; --bad: #ff7b6f; --bad-soft: #3d1d1d;
+  --warn: #ffbf57; --warn-soft: #3a2b12; --info: #8ab6ff; --info-soft: #182a49;
+  --atom-edge: rgba(0, 0, 0, 0.6);
+  --s-blue: #22406b; --s-green: #1d4a37; --s-amber: #56401b; --s-rose: #552634; --s-lilac: #392f63; --s-grey: #2a3549;
+  --s-glass: rgba(140, 180, 255, 0.1); --s-water: #2f6cb0;
+  --g-matter: #152a45; --gm-matter: #69a8ff; --g-measure: #12362a; --gm-measure: #4cd39b;
+  --g-laws: #261f45; --gm-laws: #a993ff; --g-mass: #3e1d27; --gm-mass: #ff86a0; --g-reaction: #3e2518; --gm-reaction: #ff9a62;
+  color-scheme: dark;
+}
+[data-group="matter"]   { --gt: var(--g-matter);   --gm: var(--gm-matter); }
+[data-group="measure"]  { --gt: var(--g-measure);  --gm: var(--gm-measure); }
+[data-group="laws"]     { --gt: var(--g-laws);     --gm: var(--gm-laws); }
+[data-group="mass"]     { --gt: var(--g-mass);     --gm: var(--gm-mass); }
+[data-group="reaction"] { --gt: var(--g-reaction); --gm: var(--gm-reaction); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 15px/1.55 var(--f-text);
+  -webkit-text-size-adjust: 100%;
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+sub, sup { font-size: 0.72em; line-height: 0; }
+.chem { white-space: nowrap; }
+b, strong { font-weight: 650; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem max(16px, env(safe-area-inset-right, 0px)) 0.6rem max(16px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--rule);
+  background: var(--panel);
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 30;
+}
+.brand { display: flex; align-items: center; gap: 0.55rem; font: 750 1.05rem var(--f-display); letter-spacing: -0.01em; white-space: nowrap; }
+.brand-mark { width: 1.7rem; height: 1.7rem; flex: none; }
+.brand small { font: 500 0.72rem var(--f-mono); color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; }
+.topbar .spacer { flex: 1; }
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.icon-btn svg { width: 1.15rem; height: 1.15rem; }
+#menu-btn { display: none; }
+.theme-btn { width: auto; padding: 0 0.7rem; font: 600 0.8rem var(--f-mono); }
+
+.main {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr) 22rem;
+  gap: 14px;
+  padding: 14px max(14px, env(safe-area-inset-right, 0px)) 14px max(14px, env(safe-area-inset-left, 0px));
+  min-height: 0;
+}
+
+
+.course { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; }
+.course-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; padding: 0.9rem 1rem 0.5rem; font: 700 0.85rem var(--f-display); }
+.course-head span { white-space: nowrap; }
+.course-head span { font: 500 0.72rem var(--f-mono); color: var(--ink-3); }
+.course-list { flex: 1; overflow-y: auto; padding: 0 0.5rem 0.6rem; }
+.mod { margin-bottom: 0.2rem; }
+.mod-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0.45rem 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  font: 600 0.88rem var(--f-display);
+}
+.mod-btn:hover { background: var(--panel-2); }
+.mod-btn .sq { width: 0.8rem; height: 0.8rem; border-radius: 3px; background: var(--gm); flex: none; }
+.mod-btn .nm { flex: 1; }
+.mod-btn .ct { font: 500 0.7rem var(--f-mono); color: var(--ink-3); }
+.mod-btn .chev { width: 0.8rem; color: var(--ink-3); transition: transform 0.15s; }
+.mod.open .mod-btn .chev { transform: rotate(90deg); }
+.mod-lessons { list-style: none; margin: 0 0 0.3rem 0.95rem; padding: 0 0 0 0.6rem; border-left: 1.5px solid var(--rule); display: none; }
+.mod.open .mod-lessons { display: block; }
+.mod-lessons a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.5rem;
+  border-radius: 7px;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+.mod-lessons a:hover { background: var(--panel-2); color: var(--ink); }
+.mod-lessons a[aria-current="page"] { background: var(--gt); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--gm); }
+.mod-lessons .tick { width: 0.95rem; height: 0.95rem; flex: none; border-radius: 50%; border: 1.5px solid var(--rule); display: grid; place-items: center; }
+.mod-lessons .done .tick { background: var(--good); border-color: var(--good); }
+.mod-lessons .done .tick::after { content: ""; width: 0.38rem; height: 0.22rem; border: solid var(--panel); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); }
+.progress { margin: 0.5rem; padding: 0.7rem 0.8rem; border-radius: 12px; background: var(--panel-2); }
+.progress .row { display: flex; justify-content: space-between; font: 600 0.72rem var(--f-mono); letter-spacing: 0.06em; color: var(--ink-2); }
+.progress .bar { margin-top: 0.45rem; height: 6px; border-radius: 99px; background: var(--panel-3); overflow: hidden; }
+.progress .bar i { display: block; height: 100%; width: 0; background: var(--good); border-radius: 99px; transition: width 0.3s; }
+
+
+.lesson { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; }
+.lesson-head { background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; padding: 0.9rem 1.1rem 0.95rem; }
+.crumbs { font: 500 0.74rem var(--f-mono); color: var(--ink-3); letter-spacing: 0.03em; }
+.crumbs b { color: var(--gm); font-weight: 600; }
+.head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin-top: 0.15rem; }
+.lesson-head h1 { flex: 1 1 auto; margin: 0; font: 780 clamp(1.35rem, 2.3vw, 1.85rem)/1.12 var(--f-display); letter-spacing: -0.02em; text-wrap: balance; }
+.meta { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.18rem 0.6rem; border-radius: 99px; border: 1.5px solid var(--rule); font: 600 0.72rem var(--f-mono); background: var(--panel-2); color: var(--ink-2); white-space: nowrap; }
+.chip.t { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); color: var(--warn); }
+.chip.l { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 35%, transparent); color: var(--good); }
+.chip.s { background: var(--info-soft); border-color: color-mix(in srgb, var(--info) 35%, transparent); color: var(--info); }
+.blurb { margin: 0.35rem 0 0; color: var(--ink-2); font-size: 0.95rem; }
+
+.stage-card { flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; overflow: hidden; }
+.stage-top { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; padding: 10px 10px 0; }
+.metrics { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; }
+.metric { min-width: 7.5rem; padding: 0.38rem 0.65rem 0.42rem; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--panel); transition: background 0.3s, border-color 0.3s; }
+.metric .k { display: block; font: 600 0.62rem var(--f-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.metric .v { display: block; font: 600 0.92rem/1.3 var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.metric.good { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 40%, transparent); }
+.metric.good .v { color: var(--good); }
+.metric.bad { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.metric.bad .v { color: var(--bad); }
+.metric.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.metric.warn .v { color: var(--warn); }
+.metric.flash { animation: m-flash 0.7s ease-out; }
+@keyframes m-flash { from { box-shadow: 0 0 0 4px var(--live-soft); } to { box-shadow: 0 0 0 0 transparent; } }
+.tools { display: flex; gap: 6px; align-items: flex-start; }
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.1rem;
+  padding: 0 0.7rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 9px;
+  background: var(--panel);
+  font: 600 0.78rem var(--f-mono);
+  cursor: pointer;
+}
+.tool svg { width: 0.95rem; height: 0.95rem; }
+.tool:hover { background: var(--panel-2); }
+
+.stage { position: relative; flex: 1; min-height: 260px; margin: 10px; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--stage); overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.stage.grab canvas { touch-action: none; }
+.try-box {
+  margin: 0 10px 10px;
+  padding: 0.7rem 0.8rem;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 50%, var(--rule));
+  border-radius: 12px;
+  background: var(--accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+}
+.try-box .try-label { font: 700 0.7rem var(--f-mono); letter-spacing: 0.1em; color: var(--accent); text-transform: uppercase; }
+
+.timeline { padding: 0.6rem 0.9rem 0.8rem; border-top: 1.5px solid var(--rule); }
+.tl-head { display: flex; justify-content: space-between; font: 700 0.68rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 0.45rem; }
+.tl-head span { font-weight: 500; color: var(--ink-3); text-transform: none; letter-spacing: 0.02em; }
+.tl-track { display: flex; overflow-x: auto; scrollbar-width: none; }
+.tl-track::-webkit-scrollbar { display: none; }
+.tl-step {
+  position: relative;
+  flex: 1 0 4.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.tl-step::before { content: ""; position: absolute; top: 0.85rem; left: -50%; right: 50%; height: 1.5px; background: var(--rule); z-index: 0; }
+.tl-step:first-child::before { display: none; }
+.tl-step.past::before, .tl-step.cur::before { background: var(--gm, var(--accent)); }
+.tl-dot { position: relative; z-index: 1; width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--rule); background: var(--panel); font: 600 0.72rem var(--f-mono); color: var(--ink-2); }
+.tl-step.past .tl-dot { background: var(--gt, var(--panel-2)); border-color: var(--gm); color: var(--ink); }
+.tl-step.cur .tl-dot { background: var(--next); border: 2px solid var(--ink); color: var(--next-ink); box-shadow: 0 2px 0 var(--lift); }
+.tl-name { font: 500 0.66rem/1.2 var(--f-mono); color: var(--ink-3); text-align: center; max-width: 5.2rem; }
+.tl-step.cur .tl-name { color: var(--ink); font-weight: 600; }
+
+
+.panel { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+.step-card { display: flex; flex-direction: column; background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; padding: 1rem 1.1rem 0.9rem; }
+.step-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.step-n { font: 600 0.75rem var(--f-mono); letter-spacing: 0.08em; color: var(--ink-2); }
+.tag { font: 700 0.66rem var(--f-mono); letter-spacing: 0.09em; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 99px; border: 1.5px solid currentColor; }
+.tag.setup { color: var(--warn); background: var(--warn-soft); }
+.tag.watch { color: var(--info); background: var(--info-soft); }
+.tag.problem { color: var(--bad); background: var(--bad-soft); }
+.tag.key { color: var(--accent); background: var(--accent-soft); }
+.tag.fix { color: var(--good); background: var(--good-soft); }
+.tag.life { color: var(--gm-laws); background: var(--g-laws); }
+.tag.try { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.tag.recap { color: var(--ink-2); background: var(--panel-2); }
+.step-card h2 { margin: 0.55rem 0 0.5rem; font: 760 1.28rem/1.2 var(--f-display); letter-spacing: -0.015em; text-wrap: balance; }
+.step-text p { margin: 0 0 0.6rem; color: var(--ink-2); font-size: 0.95rem; line-height: 1.58; }
+.step-text p b { color: var(--ink); }
+.callout { margin: 0.25rem 0 0.7rem; padding: 0.6rem 0.75rem; border-radius: 10px; border: 1.5px solid; display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.6rem; align-items: start; }
+.callout .ic { grid-row: span 2; width: 1.6rem; height: 1.6rem; border-radius: 7px; display: grid; place-items: center; border: 1.5px solid currentColor; }
+.callout .ic svg { width: 0.95rem; height: 0.95rem; }
+.callout .ct { font: 700 0.64rem var(--f-mono); letter-spacing: 0.09em; text-transform: uppercase; }
+.callout .cx { font-size: 0.9rem; line-height: 1.5; color: var(--ink); }
+.callout.key { background: var(--g-laws); border-color: color-mix(in srgb, var(--gm-laws) 40%, transparent); color: var(--gm-laws); }
+.callout.warn { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 35%, transparent); color: var(--bad); }
+.callout.life { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 35%, transparent); color: var(--good); }
+.callout.formula { background: var(--info-soft); border-color: color-mix(in srgb, var(--info) 35%, transparent); color: var(--info); }
+.callout.formula .cx { font: 600 0.95rem/1.5 var(--f-mono); }
+.changes h4 { margin: 0.2rem 0 0.35rem; font: 700 0.66rem var(--f-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); }
+.changes ul { list-style: none; margin: 0 0 0.6rem; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.changes li { display: grid; grid-template-columns: 1rem 1fr; gap: 0.45rem; font-size: 0.88rem; line-height: 1.4; color: var(--ink-2); }
+.changes li::before { content: ""; width: 0.7rem; height: 0.7rem; margin-top: 0.22rem; border-radius: 3px; background: var(--ink-3); }
+.changes li.up::before { background: var(--good); }
+.changes li.down::before { background: var(--bad); }
+.changes li.info::before { background: var(--info); }
+.changes li.warn::before { background: var(--warn); }
+.step-nav { display: flex; gap: 0.6rem; margin-top: auto; padding-top: 0.5rem; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.6rem;
+  padding: 0 0.9rem;
+  border-radius: 11px;
+  border: 1.5px solid var(--rule);
+  background: var(--panel);
+  font: 650 0.88rem var(--f-mono);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn svg { width: 1rem; height: 1rem; flex: none; }
+.btn[disabled] { opacity: 0.45; cursor: default; }
+.btn.next { flex: 1; justify-content: space-between; background: var(--next); color: var(--next-ink); border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--lift); overflow: hidden; }
+.btn.next span { overflow: hidden; text-overflow: ellipsis; }
+.btn.next:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--lift); }
+.btn.back:not([disabled]):hover { background: var(--panel-2); }
+.keys { margin-top: 0.55rem; text-align: center; font: 500 0.68rem var(--f-mono); color: var(--ink-3); }
+.keys kbd { font: 600 0.66rem var(--f-mono); padding: 0.05rem 0.32rem; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; background: var(--panel-2); }
+
+.learn-card { background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; padding: 0.9rem 1.1rem; }
+.learn-card h3 { margin: 0 0 0.55rem; font: 700 0.72rem var(--f-mono); letter-spacing: 0.09em; text-transform: uppercase; }
+.learn-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.learn-card li { display: grid; grid-template-columns: 1.05rem 1fr; gap: 0.55rem; font-size: 0.88rem; line-height: 1.4; color: var(--ink-3); }
+.learn-card li::before { content: ""; width: 1.05rem; height: 1.05rem; border-radius: 4px; border: 1.5px solid var(--rule); background: var(--panel); }
+.learn-card li.on { color: var(--ink); }
+.learn-card li.on::before { background: var(--good) center / 0.7rem no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l2.5 2.5L10 3.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); border-color: var(--good); }
+
+
+.lb-row { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; min-width: 0; }
+.lb-slider { display: grid; grid-template-columns: auto minmax(7rem, 1fr) auto; align-items: center; gap: 0.6rem; flex: 1 1 15rem; min-width: 0; }
+.lb-lab { font: 600 0.68rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+.lb-val { font: 600 0.9rem var(--f-mono); font-variant-numeric: tabular-nums; min-width: 5.5ch; text-align: right; white-space: nowrap; }
+.lb-slider input[type="range"] { width: 100%; min-width: 0; accent-color: var(--accent); }
+.lb-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1.5px solid var(--rule); border-radius: 11px; background: var(--panel); max-width: 100%; }
+.lb-seg button { border: 0; background: transparent; color: var(--ink-2); font: 600 0.82rem var(--f-mono); padding: 0.35rem 0.7rem; border-radius: 8px; cursor: pointer; }
+.lb-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.lb-segwrap { display: inline-flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; min-width: 0; }
+.lb-btn { font: 650 0.82rem var(--f-mono); color: var(--ink); background: var(--panel); border: 1.5px solid var(--rule); border-radius: 9px; padding: 0.42rem 0.8rem; cursor: pointer; white-space: nowrap; }
+.lb-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.lb-chip { display: inline-flex; align-items: center; gap: 0.35rem; font: 600 0.82rem var(--f-mono); color: var(--ink); background: var(--panel); border: 1.5px solid var(--rule); border-radius: 99px; padding: 0.28rem 0.7rem; cursor: pointer; }
+.lb-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.lb-input { font: 500 0.95rem var(--f-mono); color: var(--ink); background: var(--panel); border: 1.5px solid var(--rule); border-radius: 9px; padding: 0.38rem 0.6rem; width: 9rem; }
+.lb-note { margin: 0; font-size: 0.88rem; color: var(--ink-2); }
+
+
+@media (max-width: 1320px) { .main { grid-template-columns: 13.5rem minmax(0, 1fr) 20rem; } }
+
+
+.mnav { display: none; }
+.scrim { display: none; }
+@media (max-width: 1099px) {
+  .app { height: auto; display: block; }
+  .main { display: flex; flex-direction: column; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  #menu-btn { display: inline-grid; }
+  .course {
+    position: fixed;
+    z-index: 50;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(20rem, 86vw);
+    border-radius: 0 16px 16px 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    box-shadow: 0 0 40px var(--shadow);
+  }
+  .app.menu-open .course { transform: none; }
+  .app.menu-open .scrim { display: block; position: fixed; inset: 0; z-index: 45; background: rgba(10, 16, 30, 0.35); }
+  .lesson { display: contents; }
+  .lesson-head { order: 1; }
+  .stage-card { order: 2; flex: none; }
+  .stage { flex: none; aspect-ratio: 10 / 7.2; min-height: 0; margin: 8px; }
+  .panel { order: 3; overflow: visible; }
+  .step-card .step-nav, .step-card .keys { display: none; }
+  .mnav {
+    display: flex;
+    gap: 0.6rem;
+    position: fixed;
+    z-index: 40;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.7rem max(16px, env(safe-area-inset-right, 0px)) calc(0.7rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    background: color-mix(in srgb, var(--panel) 94%, transparent);
+    backdrop-filter: blur(8px);
+    border-top: 1.5px solid var(--rule);
+  }
+  .stage-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .tools { flex-direction: column; }
+  .metrics { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 6px; }
+  .metric { min-width: 0; }
+  .metric .v { white-space: normal; }
+  .brand small { display: none; }
+}
+@media (max-width: 520px) {
+  .main { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); gap: 10px; }
+  .stage { margin: 6px; aspect-ratio: 10 / 7.4; }
+  .metric { padding: 0.3rem 0.5rem 0.34rem; }
+  .metric .v { font-size: 0.85rem; }
+  .tools .tool span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course { transition: none; }
+  .metric.flash { animation: none; }
+}
+
+/* ---- agents.css ---- */
+.ag-field { display: flex; align-items: center; gap: 0.6rem; flex: 1 1 100%; min-width: 0; }
+.ag-field input { flex: 1; min-width: 0; font: 500 0.9rem var(--f-mono); color: var(--ink); background: var(--panel); border: 1.5px solid var(--rule); border-radius: 9px; padding: 0.45rem 0.6rem; }
+.ag-field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+
+.main { grid-template-columns: 15.5rem minmax(0, 1fr); }
+.lesson { overflow-y: auto; gap: 10px; width: 100%; max-width: 1180px; margin: 0 auto; }
+.lesson-head { padding: 0.5rem 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; flex: none; }
+.lesson-head .head-row { flex: 1; margin: 0; }
+.lesson-head h1 { font-size: 1.15rem; }
+.lesson-head .blurb { display: none; }
+
+.step-card { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; padding: 0.7rem 1.1rem 0.75rem; border-left: 5px solid var(--accent); }
+.step-card .step-top { grid-column: 2; grid-row: 1; }
+.step-card h2 { grid-column: 1; grid-row: 1; margin: 0; }
+.step-card .step-text, .step-card .callout, .step-card .changes { grid-column: 1 / -1; }
+.step-card .step-text { margin-top: 0.3rem; }
+.step-card .step-text p { display: inline; margin: 0; font-size: 1rem; }
+.step-card .step-text p + p::before { content: " "; }
+.step-card .callout { margin: 0.5rem 0 0; padding: 0.4rem 0.7rem; }
+.step-card .changes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; margin-top: 0.45rem; }
+.step-card .changes h4 { margin: 0; }
+.step-card .changes ul { flex-direction: row; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0; }
+
+.stage-card { flex: 1 0 auto; }
+.stage { order: 1; min-height: 270px; }
+.stage-top { order: 2; padding: 0 10px 10px; }
+.try-box { order: 3; }
+.timeline { order: 4; }
+.flow-nav { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.6rem; }
+.flow-nav .keys { flex: 1; margin: 0; }
+.flow-nav .btn { flex: 0 1 auto; }
+.flow-nav .btn.next { min-width: 14rem; }
+
+.course .learn-card { border: 0; border-top: 1.5px solid var(--rule); border-radius: 0; background: none; }
+
+@media (max-width: 1320px) { .main { grid-template-columns: 13.5rem minmax(0, 1fr); } }
+@media (max-width: 1099px) {
+  .lesson { overflow: visible; max-width: none; }
+  .step-card { order: 2; grid-template-columns: minmax(0, 1fr); }
+  .step-card .step-top { grid-column: 1; grid-row: 1; }
+  .step-card h2 { grid-row: 2; margin-top: 0.4rem; }
+  .stage-card { order: 3; }
+  .stage { min-height: 0; }
+  .flow-nav { display: none; }
+}
+
+
+@media (min-width: 1100px) {
+  .lesson { max-width: none; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 21.5rem; grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 10px 12px; }
+  .lesson-head { display: none; }
+  .stage-card { display: contents; }
+  .step-card { grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr); padding: 0.9rem 1.1rem 1rem; }
+  .step-card .step-top { grid-column: 1; grid-row: 1; }
+  .step-card h2 { grid-column: 1; grid-row: 2; margin-top: 0.55rem; }
+  .step-card .step-text { margin-top: 0.45rem; }
+  .step-card .step-text p { font-size: 1.02rem; line-height: 1.5; }
+  .step-card .callout { margin-top: 0.75rem; padding: 0.55rem 0.7rem; }
+  .try-box { grid-column: 2; grid-row: 2; margin: 0; }
+  .stage-top { grid-column: 2; grid-row: 3; padding: 0; align-content: start; }
+  .stage-top .metrics { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 100%; }
+  .stage-top .metric { min-width: 0; }
+  .stage-top .metric .v { white-space: normal; }
+  .stage-top .tools { flex: 1 1 100%; }
+  .stage-top .tools .tool { flex: 1; justify-content: center; }
+  .stage { grid-column: 1; grid-row: 1 / span 4; margin: 0; min-height: 0; border-radius: 16px; }
+  .timeline { grid-column: 1 / -1; grid-row: 5; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 1.2rem; padding: 0.5rem 0.8rem 0.55rem; background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; }
+  .tl-head { display: none; }
+  .flow-nav { display: contents; }
+  .flow-nav .keys { display: none; }
+  .flow-nav .btn:first-child { order: 1; }
+  .tl-track { order: 2; }
+  .flow-nav .btn.next { order: 3; min-width: 13rem; }
+}
+@media (min-width: 1100px) and (max-width: 1320px) { .lesson { grid-template-columns: minmax(0, 1fr) 18.5rem; } }
+
+
+.days { display: flex; gap: 6px; padding: 0.7rem 0.8rem 0.2rem; }
+.days .day { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; padding: 0.4rem 0.5rem; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--panel); color: var(--ink-2); text-decoration: none; }
+.days .day b { font: 700 0.72rem var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.days .day i { font-size: 0.66rem; line-height: 1.2; font-style: normal; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.days a.day:hover { border-color: var(--accent); color: var(--ink); }
+.days .day.cur { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+.days .day.cur i { color: var(--ink-2); }
+
+</style>
+
+<div class="app" id="app" data-group="matter">
+  <header class="topbar">
+    <button class="icon-btn" id="menu-btn" type="button" aria-label="Open the course menu"></button>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 4"/><circle cx="16" cy="5.5" r="3.6" fill="#9cc7f2" stroke="currentColor" stroke-width="1.6"/><circle cx="26.5" cy="16" r="3" fill="#ffffff" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="26.5" r="3" fill="#b9e3c9" stroke="currentColor" stroke-width="1.6"/><circle cx="5.5" cy="16" r="3" fill="#f6d58f" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span>Live Agents</span>
+      <small>Agentic AI · Day 1</small>
+    </div>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="sound-btn" type="button" aria-pressed="false"></button>
+    <button class="icon-btn theme-btn" id="theme-btn" type="button">Auto</button>
+  </header>
+
+  <div class="main">
+    <aside class="course" id="course" aria-label="Course">
+      <nav class="days" id="days" aria-label="Days"></nav>
+      <div class="course-head">LLM basics <span id="lesson-count"></span></div>
+      <nav class="course-list" id="course-list"></nav>
+      <div class="learn-card">
+        <h3>You'll learn</h3>
+        <ul id="learn"></ul>
+      </div>
+      <div class="progress">
+        <div class="row"><span>PROGRESS</span><span id="prog-n">0 / 0</span></div>
+        <div class="bar"><i id="prog-bar"></i></div>
+      </div>
+    </aside>
+
+    <section class="lesson" aria-label="Lesson">
+      <div class="lesson-head" id="lesson-head"></div>
+      <div class="step-card" id="step-card" aria-live="polite"></div>
+      <div class="stage-card">
+        <div class="stage-top">
+          <div class="metrics" id="metrics" aria-live="polite"></div>
+          <div class="tools">
+            <button class="tool" id="replay" type="button" title="Replay this step (R)"></button>
+            <button class="tool" id="pause" type="button" title="Pause or play (Space)"></button>
+          </div>
+        </div>
+        <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Lesson animation"></canvas></div>
+        <div class="try-box" id="try" hidden></div>
+        <div class="timeline">
+          <div class="tl-head">In this lesson <span id="tl-pos"></span></div>
+          <div class="tl-track" id="tl"></div>
+          <div class="flow-nav" id="flow-nav"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <nav class="mnav" id="mnav" aria-label="Step navigation"></nav>
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<script>/* ---- js/kit.js ---- */
+/* Live Book kit — shared drawing, formatting and control helpers (copied from ch01, page chrome removed). */
+(function () {
+  'use strict';
+  const LB = (window.LB = {});
+  const registry = new Map();
+  LB.demo = (id, setup) => registry.set(id, setup);
+  LB.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- math ---------- */
+  LB.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  LB.lerp = (a, b, t) => a + (b - a) * t;
+  LB.rand = (a, b) => a + Math.random() * (b - a);
+  LB.pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  LB.ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  LB.easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  LB.shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  /* ---------- DOM ---------- */
+  LB.h = function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) {
+      for (const k in props) {
+        const v = props[k];
+        if (v == null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+        else if (k === 'html') el.innerHTML = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else if (k === 'value' || k === 'checked' || k === 'disabled') el[k] = v;
+        else el.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const c of kids.flat(Infinity)) {
+      if (c == null || c === false) continue;
+      el.append(c.nodeType ? c : String(c));
+    }
+    return el;
+  };
+  const h = LB.h;
+  let uidN = 0;
+  LB.uid = (p = 'lb') => `${p}-${++uidN}`;
+
+  /* ---------- formatting ---------- */
+  const MINUS = '−';
+  const neg = (s) => String(s).replace(/^-/, MINUS);
+  LB.fix = (x, d = 2) => neg(Number(x).toFixed(d));
+  /** significant-figure string, e.g. LB.sig(0.004567, 3) -> "0.00457" */
+  LB.sig = (x, s = 3) => {
+    if (!isFinite(x)) return '—';
+    if (x === 0) return '0';
+    const p = Number(x).toPrecision(s);
+    if (/e/.test(p)) return LB.sci(x, s);
+    return neg(p);
+  };
+  /** scientific notation as HTML: LB.sci(6.02214076e23, 4) -> "6.022 × 10<sup>23</sup>" */
+  LB.sci = (x, s = 4, opts = {}) => {
+    if (!isFinite(x)) return '—';
+    if (x === 0) return '0';
+    const [m, e] = Number(x).toExponential(Math.max(0, s - 1)).split('e');
+    const ex = parseInt(e, 10);
+    if (opts.plain) return `${neg(m)}e${ex}`;
+    if (ex === 0 && !opts.always) return neg(m);
+    return `${neg(m)} × 10<sup>${neg(String(ex))}</sup>`;
+  };
+  /** chemical formula as HTML: "C6H12O6" -> C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>; "Na^+" -> Na<sup>+</sup>; leading coefficient stays full size */
+  LB.chem = (f) =>
+    '<span class="chem">' +
+    String(f)
+      .replace(/([A-Za-z)\]])(\d+)/g, '$1<sub>$2</sub>')
+      .replace(/\^(\d*)([+-])/g, (_, n, s) => `<sup>${n}${s === '-' ? MINUS : '+'}</sup>`) +
+    '</span>';
+  /** read a number typed by a student: accepts 6.022e23, 6.022x10^23, 6.022 × 10^23, commas, unicode minus */
+  LB.num = (str) => {
+    if (typeof str === 'number') return str;
+    let s = String(str).trim().replace(/[−–]/g, '-').replace(/,/g, '').replace(/\s+/g, '');
+    s = s.replace(/[x×*]10\^?\(?(-?\d+)\)?/i, 'e$1');
+    if (/^10\^?(-?\d+)$/.test(s)) s = '1e' + s.match(/^10\^?(-?\d+)$/)[1];
+    if (s === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return NaN;
+    return parseFloat(s);
+  };
+
+  /* ---------- theme colours (canvas reads CSS tokens) ---------- */
+  let colorCache = {};
+  const themeFns = new Set();
+  LB.color = (name) => {
+    if (colorCache[name] !== undefined) return colorCache[name];
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim();
+    return (colorCache[name] = v || '#888');
+  };
+  LB.onTheme = (fn) => themeFns.add(fn);
+  LB.isDark = () => {
+    const t = document.documentElement.getAttribute('data-theme');
+    if (t) return t === 'dark';
+    return matchMedia('(prefers-color-scheme: dark)').matches;
+  };
+  function themeChanged() {
+    colorCache = {};
+    themeFns.forEach((f) => {
+      try { f(); } catch (e) { console.error(e); }
+    });
+  }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChanged);
+  new MutationObserver(themeChanged).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  /** mix two hex colours, t in 0..1 */
+  LB.mix = (a, b, t) => {
+    const pa = hexToRgb(a), pb = hexToRgb(b);
+    if (!pa || !pb) return a;
+    const r = pa.map((v, i) => Math.round(v + (pb[i] - v) * t));
+    return `rgb(${r[0]},${r[1]},${r[2]})`;
+  };
+  LB.alpha = (hex, a) => {
+    const p = hexToRgb(hex);
+    return p ? `rgba(${p[0]},${p[1]},${p[2]},${a})` : hex;
+  };
+  function hexToRgb(c) {
+    if (!c) return null;
+    c = c.trim();
+    let m = c.match(/^#([0-9a-f]{3})$/i);
+    if (m) return m[1].split('').map((x) => parseInt(x + x, 16));
+    m = c.match(/^#([0-9a-f]{6})/i);
+    if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+    m = c.match(/^rgba?\(([^)]+)\)/);
+    if (m) return m[1].split(',').slice(0, 3).map((x) => parseFloat(x));
+    return null;
+  }
+  LB.FONT = {
+    ui: '"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif',
+    mono: '"IBM Plex Mono", ui-monospace, Menlo, monospace',
+    body: '"Newsreader", Georgia, serif',
+  };
+  /** canvas font shorthand: LB.font(600, 14) or LB.font(500, 12, 'mono') */
+  LB.font = (weight, px, fam = 'ui') => `${weight} ${px}px ${LB.FONT[fam]}`;
+
+  /* ---------- canvas ---------- */
+  /** LB.canvas(parent, {aspect, minH, maxH, height(w), drag}) -> {cv, ctx, w, h, draw, redraw()}
+      Sizes itself to the parent width; set c.draw = () => {...} for static drawings (redrawn on resize and theme change). */
+  LB.canvas = function (parent, opts = {}) {
+    const aspect = opts.aspect || 16 / 9;
+    const minH = opts.minH || 200;
+    const maxH = opts.maxH || 520;
+    const wrap = h('div', { class: 'lb-stage' + (opts.drag ? ' drag' : '') + (opts.cls ? ' ' + opts.cls : '') });
+    const cv = h('canvas', { role: 'img', 'aria-label': opts.label || 'Live demonstration' });
+    wrap.append(cv);
+    parent.append(wrap);
+    const ctx = cv.getContext('2d');
+    const c = { cv, ctx, wrap, w: 0, h: 0, dpr: 1, onresize: null };
+    // assigning c.draw schedules a first paint, so a static drawing never stays blank
+    let drawFn = null, pending = false;
+    Object.defineProperty(c, 'draw', {
+      get: () => drawFn,
+      set: (fn) => {
+        drawFn = fn;
+        if (fn && !pending) {
+          pending = true;
+          requestAnimationFrame(() => { pending = false; if (c.w && drawFn) drawFn(); });
+        }
+      },
+    });
+    // repaint once web fonts arrive, so canvas text uses the real faces
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (c.w && drawFn) drawFn(); });
+    function fit() {
+      const w = Math.floor(wrap.clientWidth);
+      if (!w) return;
+      const hh = Math.round(
+        opts.height ? opts.height(w) : LB.clamp(w / aspect, minH, maxH)
+      );
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (w === c.w && hh === c.h && dpr === c.dpr) return;
+      c.w = w; c.h = hh; c.dpr = dpr;
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(hh * dpr);
+      cv.style.width = w + 'px';
+      cv.style.height = hh + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (c.onresize) c.onresize(w, hh);
+      if (c.draw) c.draw();
+    }
+    c.fit = fit;
+    c.redraw = () => c.draw && c.draw();
+    new ResizeObserver(fit).observe(wrap);
+    fit();
+    LB.onTheme(() => c.draw && c.draw());
+    return c;
+  };
+
+  /** animation loop that only runs while `root` is on screen and the tab is visible. fn(dt, t) */
+  LB.loop = function (root, fn) {
+    let raf = 0, last = 0, visible = false, t = 0, paused = false;
+    function frame(now) {
+      raf = 0;
+      if (!visible || document.hidden || paused) return;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      t += dt;
+      try { fn(dt, t); } catch (e) { console.error(e); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    function kick() {
+      if (!raf && visible && !document.hidden && !paused) { last = 0; raf = requestAnimationFrame(frame); }
+    }
+    const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; kick(); }, { rootMargin: '120px' });
+    io.observe(root);
+    document.addEventListener('visibilitychange', kick);
+    return {
+      kick,
+      pause() { paused = true; },
+      resume() { paused = false; kick(); },
+      get visible() { return visible; },
+    };
+  };
+
+  /** a one-off tween: LB.animate(ms, p => {...}, ease).then(...) — runs regardless of visibility */
+  LB.animate = (ms, fn, ease = LB.ease) =>
+    new Promise((res) => {
+      if (LB.reduced) ms = Math.min(ms, 120);
+      const t0 = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - t0) / ms);
+        fn(ease(p), p);
+        if (p < 1) requestAnimationFrame(step);
+        else res();
+      }
+      requestAnimationFrame(step);
+    });
+  LB.sleep = (ms) => new Promise((r) => setTimeout(r, LB.reduced ? Math.min(ms, 60) : ms));
+
+  /** pointer helper in CSS px relative to the element: {down(x,y,e) -> false to ignore, move, up, hover} */
+  LB.pointer = function (el, hd) {
+    const pos = (e) => {
+      const r = el.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    };
+    let active = false;
+    el.addEventListener('pointerdown', (e) => {
+      const [x, y] = pos(e);
+      if (hd.down && hd.down(x, y, e) === false) return;
+      active = true;
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', (e) => {
+      const [x, y] = pos(e);
+      if (active) hd.move && hd.move(x, y, e);
+      else hd.hover && hd.hover(x, y, e);
+    });
+    const end = (e) => {
+      if (!active) return;
+      active = false;
+      const [x, y] = pos(e);
+      hd.up && hd.up(x, y, e);
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('pointerleave', (e) => { if (!active && hd.leave) hd.leave(e); });
+  };
+
+  /* ---------- controls ---------- */
+  /** LB.slider(parent, {id, label, min, max, step, value, unit, fmt(v)->html, oninput(v)}) */
+  LB.slider = function (parent, o) {
+    const id = o.id || LB.uid('sl');
+    const out = h('output', { class: 'lb-val', for: id });
+    const input = h('input', { type: 'range', id, min: o.min, max: o.max, step: o.step ?? 'any', value: o.value });
+    const lab = h('label', { class: 'lb-slider', for: id }, h('span', { class: 'lb-lab' }, o.label), input, out);
+    const fmt = o.fmt || ((v) => String(v));
+    const upd = () => { out.innerHTML = fmt(+input.value) + (o.unit ? ' ' + o.unit : ''); };
+    input.addEventListener('input', () => { upd(); o.oninput && o.oninput(+input.value); });
+    upd();
+    parent.append(lab);
+    return {
+      el: lab,
+      input,
+      get value() { return +input.value; },
+      set(v, fire) { input.value = v; upd(); if (fire && o.oninput) o.oninput(+input.value); },
+    };
+  };
+
+  /** LB.seg(parent, {label, options:[[value, html], ...], value, onchange(v)}) — segmented buttons */
+  LB.seg = function (parent, o) {
+    const box = h('div', { class: 'lb-seg', role: 'group', 'aria-label': o.label || 'Options' });
+    const btns = [];
+    let value = o.value;
+    const opts = o.options.map((x) => (Array.isArray(x) ? { value: x[0], label: x[1] } : x));
+    opts.forEach((op) => {
+      const b = h('button', { type: 'button', html: op.label, 'aria-pressed': String(op.value === value) });
+      b.addEventListener('click', () => api.set(op.value, true));
+      btns.push([op.value, b]);
+      box.append(b);
+    });
+    const api = {
+      el: box,
+      get value() { return value; },
+      set(v, fire) {
+        value = v;
+        btns.forEach(([bv, b]) => b.setAttribute('aria-pressed', String(bv === v)));
+        if (fire && o.onchange) o.onchange(v);
+      },
+    };
+    if (o.label && o.showLabel !== false) {
+      parent.append(h('div', { class: 'lb-segwrap' }, h('span', { class: 'lb-lab' }, o.label), box));
+    } else parent.append(box);
+    return api;
+  };
+
+  /** LB.btn(parent, html, onclick, kind) — kind: 'primary' | undefined */
+  LB.btn = function (parent, label, onclick, kind) {
+    const b = h('button', { type: 'button', class: 'lb-btn' + (kind ? ' ' + kind : ''), html: label });
+    b.addEventListener('click', onclick);
+    parent.append(b);
+    return b;
+  };
+
+  /** LB.readout(parent, [{k, label}]) -> {set(k, html), el} */
+  LB.readout = function (parent, items) {
+    const box = h('div', { class: 'lb-readout' });
+    const cells = {};
+    items.forEach((it) => {
+      const v = h('span', { class: 'v', html: it.value ?? '—' });
+      cells[it.k] = v;
+      box.append(h('div', null, h('span', { class: 'k', html: it.label }), v));
+    });
+    parent.append(box);
+    return {
+      el: box,
+      set(k, html) { if (cells[k] && cells[k].innerHTML !== String(html)) cells[k].innerHTML = html; },
+    };
+  };
+
+  LB.row = (parent, cls) => { const r = h('div', { class: 'lb-row' + (cls ? ' ' + cls : '') }); parent.append(r); return r; };
+  LB.note = (parent, html) => { const p = h('p', { class: 'lb-note', html }); parent.append(p); return p; };
+
+  /** Practice question.
+      LB.ask(parent, {n, q, answer: number, tol (relative, default 0.02), unit, solution, accept(v)->bool})
+      LB.ask(parent, {n, q, choices:[html...], correct: index, solution}) */
+  LB.ask = function (parent, o) {
+    const box = h('div', { class: 'lb-ask' });
+    box.append(h('div', { class: 'q', html: (o.n ? `<span class="qn">${o.n}</span>` : '') + o.q }));
+    const fb = h('div', { class: 'fb', 'aria-live': 'polite' });
+    const sol = h('div', { class: 'sol', html: o.solution || '' });
+    sol.hidden = true;
+    const showSol = () => { if (o.solution) sol.hidden = false; };
+    if (o.choices) {
+      const ch = h('div', { class: 'choices' });
+      o.choices.forEach((c, i) => {
+        const b = h('button', { type: 'button', class: 'lb-chip', html: `<span>${c}</span>` });
+        b.addEventListener('click', () => {
+          ch.querySelectorAll('.lb-chip').forEach((x) => x.classList.remove('right', 'wrong'));
+          if (i === o.correct) {
+            b.classList.add('right');
+            fb.className = 'fb good';
+            fb.innerHTML = o.right || 'Correct.';
+            showSol();
+          } else {
+            b.classList.add('wrong');
+            fb.className = 'fb bad';
+            fb.innerHTML = (o.hints && o.hints[i]) || 'Not quite. Try another option.';
+          }
+        });
+        ch.append(b);
+      });
+      box.append(ch);
+    } else {
+      const id = o.id || LB.uid('ask');
+      const inp = h('input', { class: 'lb-input', id, inputmode: 'decimal', autocomplete: 'off', placeholder: o.placeholder || 'your answer', 'aria-label': 'Answer' });
+      const go = h('button', { type: 'button', class: 'lb-btn primary', text: 'Check' });
+      const show = h('button', { type: 'button', class: 'lb-btn', text: 'Show solution' });
+      const check = () => {
+        const v = LB.num(inp.value);
+        if (!isFinite(v)) {
+          fb.className = 'fb bad';
+          fb.innerHTML = 'Type a number, for example 18.02 or 6.022e23.';
+          return;
+        }
+        const tol = o.tol ?? 0.02;
+        const ok = o.accept ? o.accept(v) : Math.abs(v - o.answer) <= Math.abs(o.answer) * tol + 1e-12;
+        fb.className = 'fb ' + (ok ? 'good' : 'bad');
+        fb.innerHTML = ok ? (o.right || 'Correct.') : (o.wrong ? o.wrong(v) : 'Not yet. Check your working, or open the solution.');
+        if (ok) showSol();
+      };
+      go.addEventListener('click', check);
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+      show.addEventListener('click', () => { sol.hidden = !sol.hidden; show.textContent = sol.hidden ? 'Show solution' : 'Hide solution'; });
+      box.append(h('div', { class: 'ans' }, inp, o.unit ? h('span', { class: 'unit', html: o.unit }) : null, go, o.solution ? show : null));
+    }
+    box.append(fb, sol);
+    parent.append(box);
+    return box;
+  };
+
+  /* ---------- atoms and molecules ---------- */
+  /** element data: standard atomic masses (IUPAC, rounded) and drawing colours */
+  LB.EL = {
+    H: { name: 'Hydrogen', m: 1.008, col: '#f3f5f9', txt: '#1b2436', r: 0.62, val: 1 },
+    He: { name: 'Helium', m: 4.003, col: '#cfe9f2', txt: '#123', r: 0.6, val: 0 },
+    Li: { name: 'Lithium', m: 6.94, col: '#b47ee0', txt: '#fff', r: 0.95, val: 1 },
+    C: { name: 'Carbon', m: 12.011, col: '#3b414d', txt: '#fff', r: 0.85, val: 4 },
+    N: { name: 'Nitrogen', m: 14.007, col: '#3d6fe0', txt: '#fff', r: 0.82, val: 3 },
+    O: { name: 'Oxygen', m: 15.999, col: '#e0433b', txt: '#fff', r: 0.8, val: 2 },
+    Na: { name: 'Sodium', m: 22.99, col: '#9a5be3', txt: '#fff', r: 1.0, val: 1 },
+    Mg: { name: 'Magnesium', m: 24.305, col: '#6fbf4a', txt: '#0d2608', r: 1.0, val: 2 },
+    Si: { name: 'Silicon', m: 28.085, col: '#c9a77a', txt: '#2a1d0a', r: 1.0, val: 4 },
+    P: { name: 'Phosphorus', m: 30.974, col: '#ef8a2d', txt: '#fff', r: 0.95, val: 3 },
+    S: { name: 'Sulphur', m: 32.06, col: '#f0c22c', txt: '#3a2c00', r: 0.95, val: 2 },
+    Cl: { name: 'Chlorine', m: 35.45, col: '#3fbb57', txt: '#06250d', r: 0.95, val: 1 },
+    Ar: { name: 'Argon', m: 39.95, col: '#86c8d8', txt: '#0c2a33', r: 0.95, val: 0 },
+    K: { name: 'Potassium', m: 39.098, col: '#8c4fd0', txt: '#fff', r: 1.1, val: 1 },
+    Ca: { name: 'Calcium', m: 40.078, col: '#8ea2b6', txt: '#0f1b27', r: 1.05, val: 2 },
+    Fe: { name: 'Iron', m: 55.845, col: '#c2652f', txt: '#fff', r: 1.0, val: 3 },
+    Cu: { name: 'Copper', m: 63.546, col: '#c97c48', txt: '#fff', r: 1.0, val: 2 },
+    Zn: { name: 'Zinc', m: 65.38, col: '#9aa3b5', txt: '#141a26', r: 1.0, val: 2 },
+    Ag: { name: 'Silver', m: 107.87, col: '#c7ccd6', txt: '#1a2030', r: 1.05, val: 1 },
+    Au: { name: 'Gold', m: 196.97, col: '#e3b21f', txt: '#3a2a00', r: 1.05, val: 1 },
+    Hg: { name: 'Mercury', m: 200.59, col: '#b8c0cc', txt: '#1a2030', r: 1.05, val: 2 },
+  };
+  const hiCache = {};
+  /** draw one atom as a shaded ball. o: {label (default auto), flat, alpha, ring} */
+  LB.atom = function (ctx, x, y, r, sym, o = {}) {
+    const e = LB.EL[sym] || { col: o.col || '#9aa', txt: '#000' };
+    const col = o.col || e.col;
+    ctx.save();
+    if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (o.flat || r < 5) ctx.fillStyle = col;
+    else {
+      const hi = hiCache[col] || (hiCache[col] = LB.mix(col, '#ffffff', 0.55));
+      const g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.08, x, y, r);
+      g.addColorStop(0, hi);
+      g.addColorStop(0.55, col);
+      g.addColorStop(1, LB.mix(col, '#000000', 0.22));
+      ctx.fillStyle = g;
+    }
+    ctx.fill();
+    ctx.lineWidth = Math.max(0.8, r * 0.07);
+    ctx.strokeStyle = o.ring || LB.color('atom-edge');
+    ctx.stroke();
+    const showLabel = o.label === undefined ? r >= 9 : o.label;
+    if (showLabel) {
+      ctx.fillStyle = e.txt || '#fff';
+      ctx.font = LB.font(650, Math.max(8, Math.round(r * (sym.length > 1 ? 0.78 : 0.95))));
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(typeof o.label === 'string' ? o.label : sym, x, y + r * 0.05);
+    }
+    ctx.restore();
+  };
+
+  /** molecule templates: [symbol, x, y] in units of one "atom size"; drawn space-filling */
+  LB.MOL = {
+    H2: [['H', -0.36, 0], ['H', 0.36, 0]],
+    O2: [['O', -0.46, 0], ['O', 0.46, 0]],
+    N2: [['N', -0.46, 0], ['N', 0.46, 0]],
+    Cl2: [['Cl', -0.55, 0], ['Cl', 0.55, 0]],
+    H2O: [['H', -0.62, 0.42], ['H', 0.62, 0.42], ['O', 0, 0]],
+    CO2: [['O', -0.98, 0], ['O', 0.98, 0], ['C', 0, 0]],
+    CH4: [['H', -0.6, -0.6], ['H', 0.6, -0.6], ['H', -0.6, 0.6], ['H', 0.6, 0.6], ['C', 0, 0]],
+    NH3: [['H', -0.68, 0.4], ['H', 0.68, 0.4], ['H', 0, -0.76], ['N', 0, 0]],
+    H2O2: [['H', -1.0, -0.55], ['H', 1.0, 0.55], ['O', -0.45, 0], ['O', 0.45, 0]],
+    HCl: [['H', -0.62, 0], ['Cl', 0.25, 0]],
+    CO: [['C', -0.45, 0], ['O', 0.45, 0]],
+    NO: [['N', -0.45, 0], ['O', 0.45, 0]],
+    NO2: [['O', -0.72, 0.42], ['O', 0.72, 0.42], ['N', 0, 0]],
+  };
+  /** draw a molecule. spec = key of LB.MOL or an array of [sym, x, y]; s = atom size in px; ang radians */
+  LB.molecule = function (ctx, x, y, spec, s, ang = 0, o = {}) {
+    const atoms = typeof spec === 'string' ? LB.MOL[spec] : spec;
+    if (!atoms) return;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const list = atoms
+      .map(([sym, dx, dy]) => [sym, x + (dx * ca - dy * sa) * s, y + (dx * sa + dy * ca) * s, (LB.EL[sym] || { r: 0.8 }).r * s * 0.62])
+      .sort((a, b) => a[3] - b[3]);
+    for (const [sym, ax, ay, r] of list) LB.atom(ctx, ax, ay, r, sym, o);
+  };
+
+  /** formula -> {C:1, H:4} ; supports parentheses like Ca(OH)2 */
+  LB.parseFormula = function (f) {
+    const stack = [{}];
+    const s = String(f).replace(/\s/g, '');
+    const tok = /([A-Z][a-z]?|\(|\)|\d+)/g;
+    const parts = s.match(tok) || [];
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (p === '(') stack.push({});
+      else if (p === ')') {
+        const grp = stack.pop();
+        let n = 1;
+        if (/^\d+$/.test(parts[i + 1] || '')) n = parseInt(parts[++i], 10);
+        const top = stack[stack.length - 1];
+        for (const k in grp) top[k] = (top[k] || 0) + grp[k] * n;
+      } else if (/^[A-Z]/.test(p)) {
+        let n = 1;
+        if (/^\d+$/.test(parts[i + 1] || '')) n = parseInt(parts[++i], 10);
+        const top = stack[stack.length - 1];
+        top[p] = (top[p] || 0) + n;
+      }
+    }
+    return stack[0];
+  };
+  /** molar mass from a formula using LB.EL masses, or an override table {H:1.008, ...} */
+  LB.molarMass = (f, masses) => {
+    const c = typeof f === 'string' ? LB.parseFormula(f) : f;
+    let sum = 0;
+    for (const k in c) sum += c[k] * ((masses && masses[k]) || (LB.EL[k] ? LB.EL[k].m : NaN));
+    return sum;
+  };
+
+  /** rounded rectangle path */
+  LB.rrect = (ctx, x, y, w, hh, r) => {
+    w = Math.max(0, w);
+    hh = Math.max(0, hh);
+    r = Math.max(0, Math.min(r, w / 2, hh / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + hh, r);
+    ctx.arcTo(x + w, y + hh, x, y + hh, r);
+    ctx.arcTo(x, y + hh, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+  /** text helper: LB.text(ctx, str, x, y, {size, weight, color, align, base, fam}) */
+  LB.text = (ctx, str, x, y, o = {}) => {
+    ctx.font = LB.font(o.weight || 500, o.size || 13, o.fam || 'ui');
+    ctx.fillStyle = o.color || LB.color('ink');
+    ctx.textAlign = o.align || 'left';
+    ctx.textBaseline = o.base || 'alphabetic';
+    ctx.fillText(str, x, y);
+  };
+
+  /** draw a chemical formula on canvas with real subscripts: LB.formulaText(ctx, 'H2O', x, y, {size, color, align, weight}) */
+  LB.formulaText = (ctx, f, x, y, o = {}) => {
+    const size = o.size || 14, small = Math.round(size * 0.68);
+    const parts = String(f).match(/(\d+|[^\d]+)/g) || [];
+    // a number is a subscript only straight after an element symbol or a bracket; coefficients stay full size
+    const runs = parts.map((p, i) => ({ p, sub: /^\d+$/.test(p) && i > 0 && /[A-Za-z)\]]$/.test(parts[i - 1]) }));
+    const big = LB.font(o.weight || 650, size, o.fam || 'ui'), sm = LB.font(o.weight || 650, small, o.fam || 'ui');
+    let width = 0;
+    runs.forEach((r) => { ctx.font = r.sub ? sm : big; r.w = ctx.measureText(r.p).width; width += r.w; });
+    let cx = o.align === 'center' ? x - width / 2 : o.align === 'right' ? x - width : x;
+    ctx.fillStyle = o.color || LB.color('ink');
+    ctx.textAlign = 'left';
+    ctx.textBaseline = o.base || 'middle';
+    runs.forEach((r) => {
+      ctx.font = r.sub ? sm : big;
+      ctx.fillText(r.p, cx, r.sub ? y + size * 0.28 : y);
+      cx += r.w;
+    });
+    return width;
+  };
+
+})();
+
+</script>
+<script>/* ---- js/scene.js ---- */
+/* Scene helpers. Every lesson scene draws in a fixed world of 1000 x 700 units; the player scales it to the stage.
+   Style: pastel fills, 2.5-unit ink outlines, a small offset "lift" shadow, mono labels.
+   Rich text markup (used by rich, pill, label): H_2O, CO_2, 10^23, cm^3, m^-3, _{12}C, Na^+, Cl^-, x_{A}. */
+(function () {
+  'use strict';
+  const SC = (LB.sc = {});
+  const C = (k) => LB.color(k);
+  SC.INK = 2.5;
+
+  /* ---------- rich text ---------- */
+  function runs(str) {
+    const out = [];
+    const s = String(str);
+    let i = 0, buf = '';
+    const push = (t, kind) => { if (t) out.push({ t, k: kind }); };
+    while (i < s.length) {
+      const ch = s[i];
+      if ((ch === '_' || ch === '^') && i + 1 < s.length) {
+        push(buf, 'n'); buf = '';
+        const kind = ch === '_' ? 'sub' : 'sup';
+        let t = '';
+        if (s[i + 1] === '{') {
+          const j = s.indexOf('}', i + 2);
+          t = s.slice(i + 2, j < 0 ? s.length : j);
+          i = j < 0 ? s.length : j + 1;
+        } else {
+          let j = i + 1;
+          if (s[j] === '-' || s[j] === '+') j++;
+          while (j < s.length && /[0-9]/.test(s[j])) j++;
+          if (j === i + 1) j = i + 2;
+          t = s.slice(i + 1, j);
+          i = j;
+        }
+        push(t.replace(/-/g, '−'), kind);
+        continue;
+      }
+      buf += ch;
+      i++;
+    }
+    push(buf, 'n');
+    return out;
+  }
+  function fontFor(o, kind) {
+    const size = o.size || 26;
+    const px = kind === 'n' ? size : Math.round(size * 0.68);
+    return LB.font(o.weight || 600, px, o.fam || 'mono');
+  }
+  /** width of rich text in world units */
+  SC.measure = (ctx, str, o = {}) => {
+    let w = 0;
+    for (const r of runs(str)) { ctx.font = fontFor(o, r.k); w += ctx.measureText(r.t).width; }
+    return w;
+  };
+  /** draw rich text; o: {size, weight, color, align: left|center|right, fam: mono|ui|body} ; y is the middle line */
+  SC.rich = (ctx, str, x, y, o = {}) => {
+    const size = o.size || 26;
+    const w = SC.measure(ctx, str, o);
+    let cx = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+    ctx.fillStyle = o.color || C('ink');
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (const r of runs(str)) {
+      ctx.font = fontFor(o, r.k);
+      const dy = r.k === 'sub' ? size * 0.3 : r.k === 'sup' ? -size * 0.32 : 0;
+      ctx.fillText(r.t, cx, y + dy);
+      cx += ctx.measureText(r.t).width;
+    }
+    return w;
+  };
+  SC.label = SC.rich;
+
+  /* ---------- shapes ---------- */
+  /** card with ink outline and a lift shadow. o: {fill, stroke, r, lift, lw, alpha} */
+  SC.card = (ctx, x, y, w, h, o = {}) => {
+    const r = o.r ?? 14, lift = o.lift ?? 5;
+    ctx.save();
+    if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+    if (lift) {
+      LB.rrect(ctx, x, y + lift, w, h, r);
+      ctx.fillStyle = C('lift');
+      ctx.globalAlpha *= 0.9;
+      ctx.fill();
+      ctx.globalAlpha /= 0.9;
+    }
+    LB.rrect(ctx, x, y, w, h, r);
+    // paint an opaque base first so a see-through fill never shows the lift shadow behind it
+    ctx.fillStyle = C('panel');
+    ctx.fill();
+    ctx.fillStyle = o.fill || C('panel');
+    ctx.fill();
+    ctx.lineWidth = o.lw ?? SC.INK;
+    ctx.strokeStyle = o.stroke || C('ink');
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const PILL = {
+    plain: ['panel', 'ink', 'ink'],
+    good: ['good-soft', 'good', 'good'],
+    bad: ['bad-soft', 'bad', 'bad'],
+    warn: ['warn-soft', 'warn', 'warn'],
+    info: ['info-soft', 'info', 'info'],
+    accent: ['accent', 'accent', 'accent-ink'],
+    lilac: ['s-lilac', 'ink', 'ink'],
+  };
+  /** status pill centred at (x, y). o: {kind, size, alpha (0..1, also pops the scale), icon: check|cross|warn|dot, align} -> {w, h} */
+  SC.pill = (ctx, x, y, str, o = {}) => {
+    const a = o.alpha ?? 1;
+    if (a <= 0.01) return { w: 0, h: 0 };
+    const [bg, bd, fg] = PILL[o.kind || 'plain'];
+    const size = o.size || 24;
+    const tw = SC.measure(ctx, str, { size, weight: 600 });
+    const ic = o.icon ? size * 1.05 : 0;
+    const w = tw + size * 1.2 + ic, hh = size * 1.75;
+    const s = 0.82 + 0.18 * LB.easeOut(a);
+    const left = o.align === 'left' ? x : x - w / 2;
+    ctx.save();
+    ctx.globalAlpha *= a;
+    ctx.translate(left + w / 2, y);
+    ctx.scale(s, s);
+    ctx.translate(-w / 2, 0);
+    LB.rrect(ctx, 0, -hh / 2 + 3, w, hh, hh / 2);
+    ctx.fillStyle = C('lift');
+    ctx.globalAlpha *= 0.85;
+    ctx.fill();
+    ctx.globalAlpha /= 0.85;
+    LB.rrect(ctx, 0, -hh / 2, w, hh, hh / 2);
+    ctx.fillStyle = C(bg);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = C(bd);
+    ctx.stroke();
+    let tx = size * 0.6;
+    if (o.icon) {
+      SC.icon(ctx, o.icon, tx + size * 0.38, 0, size * 0.42, C(fg));
+      tx += ic;
+    }
+    SC.rich(ctx, str, tx, 0, { size, color: C(fg), weight: 600 });
+    ctx.restore();
+    return { w, h: hh };
+  };
+
+  /** small icons: check, cross, warn, dot, arrow */
+  SC.icon = (ctx, kind, x, y, r, color) => {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = Math.max(2, r * 0.32);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (kind === 'check') { ctx.moveTo(x - r * 0.75, y); ctx.lineTo(x - r * 0.2, y + r * 0.6); ctx.lineTo(x + r * 0.8, y - r * 0.6); ctx.stroke(); }
+    else if (kind === 'cross') { ctx.moveTo(x - r * 0.6, y - r * 0.6); ctx.lineTo(x + r * 0.6, y + r * 0.6); ctx.moveTo(x + r * 0.6, y - r * 0.6); ctx.lineTo(x - r * 0.6, y + r * 0.6); ctx.stroke(); }
+    else if (kind === 'warn') {
+      ctx.moveTo(x, y - r); ctx.lineTo(x + r, y + r * 0.8); ctx.lineTo(x - r, y + r * 0.8); ctx.closePath(); ctx.lineWidth = Math.max(1.5, r * 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y - r * 0.3); ctx.lineTo(x, y + r * 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y + r * 0.52, r * 0.1, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'dot') { ctx.arc(x, y, r * 0.5, 0, Math.PI * 2); ctx.fill(); }
+    else if (kind === 'arrow') { ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x + r * 0.3, y - r * 0.6); ctx.lineTo(x + r, y); ctx.lineTo(x + r * 0.3, y + r * 0.6); ctx.stroke(); }
+    ctx.restore();
+  };
+
+  /** arrow along a polyline. o: {color, lw, head (size, 0 for none), dash, flow: t (moving dashes), progress 0..1 (draw only that much)} */
+  SC.arrow = (ctx, pts, o = {}) => {
+    if (pts.length < 2) return;
+    const color = o.color || C('ink');
+    const prog = o.progress ?? 1;
+    if (prog <= 0) return;
+    let total = 0;
+    const seg = [];
+    for (let i = 1; i < pts.length; i++) {
+      const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      seg.push(l);
+      total += l;
+    }
+    let left = total * prog;
+    const path = [pts[0]];
+    for (let i = 1; i < pts.length && left > 0; i++) {
+      const l = seg[i - 1];
+      if (left >= l) { path.push(pts[i]); left -= l; }
+      else {
+        const f = left / l;
+        path.push([LB.lerp(pts[i - 1][0], pts[i][0], f), LB.lerp(pts[i - 1][1], pts[i][1], f)]);
+        left = 0;
+      }
+    }
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = o.lw || 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (o.dash || o.flow != null) {
+      ctx.setLineDash(o.dash || [10, 9]);
+      if (o.flow != null) ctx.lineDashOffset = -o.flow * 40;
+    }
+    ctx.beginPath();
+    ctx.moveTo(path[0][0], path[0][1]);
+    for (let i = 1; i < path.length; i++) ctx.lineTo(path[i][0], path[i][1]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const head = o.head ?? 14;
+    if (head && prog >= 1) {
+      const [ax, ay] = path[path.length - 2], [bx, by] = path[path.length - 1];
+      const ang = Math.atan2(by - ay, bx - ax);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx - head * Math.cos(ang - 0.45), by - head * Math.sin(ang - 0.45));
+      ctx.lineTo(bx - head * Math.cos(ang + 0.45), by - head * Math.sin(ang + 0.45));
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+
+  /* ---------- lab objects ---------- */
+  /** digital balance: pan centred at x, top of the body at y. reading is a string ("120.80 g"). o: {w, unit, tint} */
+  SC.balance = (ctx, x, y, reading, o = {}) => {
+    const w = o.w || 300, hh = w * 0.3;
+    // pan
+    ctx.save();
+    ctx.fillStyle = C('s-grey');
+    ctx.strokeStyle = C('ink');
+    ctx.lineWidth = SC.INK;
+    LB.rrect(ctx, x - w * 0.36, y - 16, w * 0.72, 12, 6);
+    ctx.fill(); ctx.stroke();
+    ctx.fillRect(x - 6, y - 4, 12, 6);
+    ctx.restore();
+    SC.card(ctx, x - w / 2, y, w, hh, { fill: C('s-grey'), r: 16 });
+    // display
+    const dw = w * 0.62, dh = hh * 0.5;
+    ctx.save();
+    LB.rrect(ctx, x - dw / 2, y + hh * 0.25, dw, dh, 8);
+    ctx.fillStyle = '#0f1a14';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = C('ink');
+    ctx.stroke();
+    ctx.font = LB.font(600, Math.round(dh * 0.58), 'mono');
+    ctx.fillStyle = o.tint || '#7cf0a8';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(reading, x, y + hh * 0.5 + 1);
+    ctx.restore();
+  };
+
+  /** beaker: (x, y) = top-left of the glass. o: {level 0..1, liquid, marks: count, label, lip} */
+  SC.beaker = (ctx, x, y, w, h, o = {}) => {
+    ctx.save();
+    const lvl = LB.clamp(o.level ?? 0, 0, 1);
+    if (h * lvl > 3) {
+      const ly = y + h - h * lvl;
+      ctx.fillStyle = o.liquid || C('s-water');
+      ctx.globalAlpha = o.liquidAlpha ?? 0.75;
+      LB.rrect(ctx, x + 2, ly, w - 4, y + h - ly - 2, 10);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = C('s-glass');
+    LB.rrect(ctx, x, y, w, h, 12);
+    ctx.fill();
+    ctx.lineWidth = SC.INK;
+    ctx.strokeStyle = C('ink');
+    ctx.beginPath();
+    ctx.moveTo(x - 6, y - 4);
+    ctx.lineTo(x, y + 6);
+    ctx.lineTo(x, y + h - 12);
+    ctx.quadraticCurveTo(x, y + h, x + 12, y + h);
+    ctx.lineTo(x + w - 12, y + h);
+    ctx.quadraticCurveTo(x + w, y + h, x + w, y + h - 12);
+    ctx.lineTo(x + w, y);
+    ctx.stroke();
+    if (o.marks) {
+      ctx.lineWidth = 2;
+      for (let i = 1; i <= o.marks; i++) {
+        const my = y + h - (h * 0.85 * i) / o.marks;
+        ctx.beginPath();
+        ctx.moveTo(x + 6, my);
+        ctx.lineTo(x + (i % 2 ? 22 : 34), my);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    if (o.label) SC.rich(ctx, o.label, x + w / 2, y + h + 26, { size: 22, align: 'center', color: C('ink-2') });
+  };
+
+  /** thermometer: centre line x, from top to bottom (bulb centre). value in °C. o: {min, max, ticks, label} */
+  SC.thermometer = (ctx, x, top, bottom, value, o = {}) => {
+    const min = o.min ?? -20, max = o.max ?? 120;
+    const yOf = (v) => LB.lerp(bottom - 22, top + 10, (v - min) / (max - min));
+    ctx.save();
+    ctx.lineWidth = SC.INK;
+    ctx.strokeStyle = C('ink');
+    ctx.fillStyle = C('panel');
+    LB.rrect(ctx, x - 12, top, 24, bottom - top, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, bottom, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e0433b';
+    ctx.beginPath(); ctx.arc(x, bottom, 15, 0, Math.PI * 2); ctx.fill();
+    const vy = yOf(LB.clamp(value, min, max));
+    ctx.fillRect(x - 5, vy, 10, bottom - vy);
+    const step = o.ticks || 20;
+    ctx.fillStyle = C('ink-3');
+    ctx.font = LB.font(500, 18, 'mono');
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let v = Math.ceil(min / step) * step; v <= max; v += step) {
+      const yy = yOf(v);
+      ctx.fillRect(x - 20, yy - 1, 7, 2);
+      ctx.fillText(String(v).replace('-', '−'), x - 26, yy);
+    }
+    ctx.restore();
+  };
+
+  /** Bunsen burner / gas stove flame: base centre (x, y). o: {on 0..1, color (flame tint hex), t, h} */
+  SC.burner = (ctx, x, y, o = {}) => {
+    const on = o.on ?? 1, t = o.t || 0, fh = (o.h || 110) * on;
+    ctx.save();
+    SC.card(ctx, x - 60, y, 120, 20, { fill: C('s-grey'), r: 6, lift: 3 });
+    ctx.fillStyle = C('s-grey');
+    ctx.strokeStyle = C('ink');
+    ctx.lineWidth = SC.INK;
+    ctx.fillRect(x - 14, y - 70, 28, 70);
+    ctx.strokeRect(x - 14, y - 70, 28, 70);
+    if (fh > 2) {
+      const tint = o.color || '#3f7bff';
+      for (let L = 0; L < 3; L++) {
+        const hh = fh * (1 - L * 0.22) * (1 + 0.06 * Math.sin(t * 11 + L * 2));
+        const w = 34 - L * 8;
+        const sway = Math.sin(t * 4 + L) * 3;
+        ctx.beginPath();
+        ctx.moveTo(x - w / 2, y - 70);
+        ctx.bezierCurveTo(x - w / 2, y - 70 - hh * 0.5, x + sway - w * 0.15, y - 70 - hh * 0.8, x + sway, y - 70 - hh);
+        ctx.bezierCurveTo(x + sway + w * 0.15, y - 70 - hh * 0.8, x + w / 2, y - 70 - hh * 0.5, x + w / 2, y - 70);
+        ctx.closePath();
+        ctx.fillStyle = LB.alpha(L === 2 ? '#bcd6ff' : tint, L === 0 ? 0.45 : 0.7);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  };
+
+  /** pick n distinct, well spread random points inside a rect (for particle scenes) */
+  SC.scatter = (n, x, y, w, h, minD, seed = 1) => {
+    let s = seed;
+    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const pts = [];
+    let tries = 0;
+    while (pts.length < n && tries < n * 400) {
+      tries++;
+      const p = [x + rnd() * w, y + rnd() * h];
+      if (pts.every((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) >= minD)) pts.push(p);
+    }
+    while (pts.length < n) pts.push([x + rnd() * w, y + rnd() * h]);
+    return pts;
+  };
+})();
+
+</script>
+<script>/* ---- js/sound.js ---- */
+/* Sound effects, synthesised with the Web Audio API (no audio files).
+   One-shots:  LB.audio.play(name, {vol, rate, delay})
+   Ambients:   LB.audio.ambient(name, level 0..1) — call every frame while the sound should run; it fades out
+               by itself once the calls stop.
+   The context starts on the first click or key press (browsers block sound before that).
+   LB.audio.history keeps the last 200 requests, for tests. */
+(function () {
+  'use strict';
+  const A = (LB.audio = {});
+  let ctx = null, master = null, noiseBuf = null, muted = false, unlocked = false;
+  A.history = [];
+  try { muted = localStorage.getItem('lb-sound') === 'off'; } catch (_) {}
+
+  function ensure() {
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { ctx = new AC(); } catch (_) { return null; }
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18;
+    comp.ratio.value = 4;
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : 0.9;
+    master.connect(comp);
+    comp.connect(ctx.destination);
+    const len = ctx.sampleRate * 2;
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return ctx;
+  }
+  A.unlock = () => {
+    if (!ensure()) return;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    unlocked = true;
+  };
+  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, A.unlock, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend().catch(() => {});
+    else if (unlocked) ctx.resume().catch(() => {});
+  });
+  A.isMuted = () => muted;
+  A.setMuted = (m) => {
+    muted = !!m;
+    try { localStorage.setItem('lb-sound', muted ? 'off' : 'on'); } catch (_) {}
+    if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.05);
+  };
+  const live = () => ctx && unlocked && !muted && ctx.state === 'running';
+
+  /* ---------- building blocks ---------- */
+  function gainEnv(t, attack, hold, release, peak) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + attack);
+    if (hold) g.gain.setValueAtTime(Math.max(0.0002, peak), t + attack + hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + hold + release);
+    return g;
+  }
+  /** oscillator from f0 to f1 */
+  function tone(t, type, f0, f1, dur, vol, o = {}) {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    const g = gainEnv(t, o.attack ?? 0.004, o.hold ?? 0, Math.max(0.01, dur - (o.attack ?? 0.004)), vol);
+    let node = osc;
+    if (o.lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; osc.connect(f); node = f; }
+    if (o.vibrato) {
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = o.vibrato[0]; lg.gain.value = o.vibrato[1];
+      lfo.connect(lg); lg.connect(osc.frequency);
+      lfo.start(t); lfo.stop(t + dur + 0.05);
+    }
+    node.connect(g);
+    g.connect(o.out || master);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  }
+  /** filtered noise burst, filter frequency sweeping f0 -> f1 */
+  function noise(t, dur, vol, ftype, f0, f1, q = 0.8, o = {}) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.playbackRate.value = o.rate || 1;
+    const f = ctx.createBiquadFilter();
+    f.type = ftype;
+    f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    const g = gainEnv(t, o.attack ?? 0.005, o.hold ?? 0, Math.max(0.01, dur - (o.attack ?? 0.005) - (o.hold ?? 0)), vol);
+    src.connect(f); f.connect(g); g.connect(o.out || master);
+    const off = Math.random() * Math.max(0, 1.9 - dur);
+    src.start(t, off);
+    src.stop(t + dur + 0.05);
+  }
+  /** bell: a few inharmonic sine partials with a long decay */
+  function bell(t, f, vol, dur = 1.2) {
+    [[1, 1], [2.76, 0.35], [5.4, 0.12]].forEach(([m, a]) => tone(t, 'sine', f * m, f * m, dur / (m > 1 ? 2 : 1), vol * a, { attack: 0.003 }));
+  }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  /* ---------- the sound library ---------- */
+  const LIB = {
+    tick: (t, v) => { tone(t, 'sine', 1500, 1150, 0.05, 0.1 * v); noise(t, 0.02, 0.03 * v, 'highpass', 5000, 5000); },
+    back: (t, v) => { tone(t, 'sine', 950, 720, 0.06, 0.09 * v); },
+    click: (t, v) => { tone(t, 'triangle', 1100, 900, 0.03, 0.07 * v); },
+    slide: (t, v) => { tone(t, 'sine', 2300, 2300, 0.015, 0.025 * v); },
+    type: (t, v) => { noise(t, 0.018, 0.05 * v, 'highpass', 3000, 3000); tone(t, 'square', 1800, 1800, 0.012, 0.012 * v, { lp: 3000 }); },
+    pop: (t, v) => { tone(t, 'sine', rnd(320, 420), rnd(900, 1150), 0.07, 0.11 * v); },
+    good: (t, v) => { tone(t, 'triangle', 784, 784, 0.12, 0.09 * v); tone(t + 0.085, 'triangle', 1046.5, 1046.5, 0.2, 0.09 * v); },
+    bad: (t, v) => { tone(t, 'sawtooth', 220, 150, 0.2, 0.06 * v, { lp: 800 }); },
+    warn: (t, v) => { tone(t, 'triangle', 660, 640, 0.14, 0.07 * v); tone(t + 0.16, 'triangle', 660, 640, 0.14, 0.06 * v); },
+    chime: (t, v) => { bell(t, 1318.5, 0.07 * v, 1.1); bell(t + 0.12, 1975.5, 0.05 * v, 1.1); },
+    ding: (t, v) => { bell(t, 1760, 0.08 * v, 1.4); },
+    success: (t, v) => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(t + i * 0.09, 'triangle', f, f, i === 3 ? 0.5 : 0.16, 0.08 * v));
+      bell(t + 0.3, 2093, 0.035 * v, 1.2);
+    },
+    whoosh: (t, v) => { noise(t, 0.55, 0.12 * v, 'bandpass', 350, 2600, 1.2, { attack: 0.12 }); },
+    whooshDown: (t, v) => { noise(t, 0.55, 0.11 * v, 'bandpass', 2600, 350, 1.2, { attack: 0.08 }); },
+    hiss: (t, v) => { noise(t, 1.0, 0.07 * v, 'highpass', 3500, 2500, 0.7, { attack: 0.15, hold: 0.3 }); },
+    fizz: (t, v) => {
+      noise(t, 1.8, 0.05 * v, 'highpass', 6000, 4000, 0.7, { attack: 0.08, hold: 0.6 });
+      for (let i = 0; i < 46; i++) { const tt = t + Math.pow(Math.random(), 1.6) * 1.7; tone(tt, 'sine', rnd(2200, 4800), rnd(2600, 5600), 0.012, rnd(0.015, 0.04) * v); }
+    },
+    bang: (t, v) => { noise(t, 0.16, 0.38 * v, 'lowpass', 2400, 260, 0.9); tone(t, 'sine', 160, 55, 0.18, 0.3 * v); tone(t, 'square', 900, 500, 0.04, 0.03 * v, { lp: 2000 }); },
+    ignite: (t, v) => { noise(t, 0.5, 0.22 * v, 'lowpass', 300, 1800, 0.7, { attack: 0.05 }); tone(t, 'sine', 70, 110, 0.35, 0.12 * v); },
+    clunk: (t, v) => { tone(t, 'sine', 150, 85, 0.14, 0.24 * v); noise(t, 0.03, 0.07 * v, 'bandpass', 1800, 1800, 2); },
+    clink: (t, v) => { tone(t, 'sine', 2350, 2350, 0.25, 0.06 * v); tone(t, 'sine', 3520, 3520, 0.18, 0.035 * v); },
+    thud: (t, v) => { tone(t, 'sine', 95, 48, 0.22, 0.26 * v); },
+    beep: (t, v) => { tone(t, 'sine', 2000, 2000, 0.08, 0.06 * v); },
+    drip: (t, v) => { tone(t, 'sine', 1500, 480, 0.09, 0.11 * v); },
+    splash: (t, v) => {
+      noise(t, 0.45, 0.18 * v, 'lowpass', 2600, 500, 0.7);
+      for (let i = 0; i < 5; i++) tone(t + 0.05 + Math.random() * 0.35, 'sine', rnd(300, 500), rnd(800, 1300), 0.06, 0.06 * v);
+    },
+    pour: (t, v) => {
+      const out = ctx.createGain();
+      out.gain.value = 1;
+      out.connect(master);
+      noise(t, 1.3, 0.1 * v, 'bandpass', 700, 1100, 1.6, { attack: 0.15, hold: 0.7, out });
+      for (let i = 0; i < 12; i++) tone(t + 0.1 + Math.random() * 1.0, 'sine', rnd(250, 450), rnd(600, 1000), 0.05, 0.035 * v, { out });
+    },
+    bubbles: (t, v) => { for (let i = 0; i < 7; i++) tone(t + Math.random() * 0.6, 'sine', rnd(260, 420), rnd(700, 1200), 0.06, 0.07 * v); },
+    whistle: (t, v) => {
+      tone(t, 'sine', 2500, 2650, 1.5, 0.06 * v, { attack: 0.25, hold: 0.8, vibrato: [7, 45] });
+      noise(t, 1.5, 0.05 * v, 'bandpass', 2600, 2700, 9, { attack: 0.25, hold: 0.8 });
+    },
+    zap: (t, v) => { noise(t, 0.16, 0.08 * v, 'bandpass', 3200, 1800, 2); tone(t, 'sawtooth', 120, 100, 0.16, 0.05 * v, { lp: 1400 }); },
+    crack: (t, v) => { noise(t, 0.08, 0.2 * v, 'highpass', 1800, 900, 0.8); tone(t, 'square', 300, 120, 0.05, 0.03 * v, { lp: 1500 }); },
+    swish: (t, v) => { noise(t, 0.25, 0.06 * v, 'bandpass', 1200, 3000, 1.5, { attack: 0.05 }); },
+    count: (t, v) => { tone(t, 'sine', 1250, 1250, 0.04, 0.05 * v); },
+  };
+  A.names = Object.keys(LIB);
+  A.ambientNames = () => Object.keys(AMB);
+  let lastAt = {};
+  /** play a one-shot. o: {vol 0..2 (default 1), delay seconds, gap: minimum seconds since the same sound} */
+  A.play = (name, o = {}) => {
+    A.history.push([name, Math.round(performance.now())]);
+    if (A.history.length > 200) A.history.shift();
+    if (!LIB[name] || !live()) return;
+    const now = ctx.currentTime;
+    const gap = o.gap ?? 0.04;
+    if (lastAt[name] && now - lastAt[name] < gap) return;
+    lastAt[name] = now;
+    try { LIB[name](now + (o.delay || 0), o.vol ?? 1); } catch (e) { console.error('[sound]', name, e); }
+  };
+
+  /* ---------- ambient loops ---------- */
+  const AMB = {
+    flame: { setup(out) { const s = loopNoise(out, 'lowpass', 520, 0.6); return { level: 0.11, step(dt, lv) { s.g.gain.value = 1 + (Math.random() - 0.5) * 0.5; } }; } },
+    hum: {
+      setup(out) {
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+        o1.type = 'sine'; o1.frequency.value = 100; o2.type = 'sine'; o2.frequency.value = 200; g2.gain.value = 0.35;
+        o1.connect(out); o2.connect(g2); g2.connect(out); o1.start(); o2.start();
+        return { level: 0.035, stop() { o1.stop(); o2.stop(); } };
+      },
+    },
+    boil: {
+      setup(out) { loopNoise(out, 'lowpass', 260, 0.7); return { level: 0.05, acc: 0, step(dt, lv) { this.acc += dt * (6 + 22 * lv); while (this.acc > 1) { this.acc -= 1; tone(ctx.currentTime + Math.random() * 0.05, 'sine', rnd(220, 380), rnd(600, 1100), 0.06, 0.09 * lv, { out: master }); } } }; },
+    },
+    simmer: {
+      setup(out) { return { level: 0, acc: 0, step(dt, lv) { this.acc += dt * 4 * lv; while (this.acc > 1) { this.acc -= 1; tone(ctx.currentTime, 'sine', rnd(280, 420), rnd(700, 1000), 0.06, 0.05 * lv, { out: master }); } } }; },
+    },
+    fizz: {
+      setup(out) { loopNoise(out, 'highpass', 5200, 0.7); return { level: 0.035, acc: 0, step(dt, lv) { this.acc += dt * 40 * lv; while (this.acc > 1) { this.acc -= 1; tone(ctx.currentTime + Math.random() * 0.03, 'sine', rnd(2400, 5200), rnd(2800, 6000), 0.012, 0.03 * lv, { out: master }); } } }; },
+    },
+    sizzle: {
+      setup(out) { loopNoise(out, 'highpass', 3000, 0.9); return { level: 0.04, acc: 0, step(dt, lv) { this.acc += dt * 25 * lv; while (this.acc > 1) { this.acc -= 1; noise(ctx.currentTime, 0.02, 0.05 * lv, 'highpass', 2500, 2500, 1); } } }; },
+    },
+    bubbling: {
+      setup(out) { return { level: 0, acc: 0, step(dt, lv) { this.acc += dt * 7 * lv; while (this.acc > 1) { this.acc -= 1; tone(ctx.currentTime, 'sine', rnd(300, 520), rnd(900, 1400), 0.05, 0.05 * lv, { out: master }); } } }; },
+    },
+    gas: { setup(out) { loopNoise(out, 'highpass', 2600, 0.6); return { level: 0.035 }; } },
+    tick: {
+      setup(out) { return { level: 0, acc: 0, step(dt, lv) { this.acc += dt * (1 + 9 * lv); while (this.acc > 1) { this.acc -= 1; tone(ctx.currentTime, 'sine', 1250, 1250, 0.035, 0.04, { out: master }); } } }; },
+    },
+  };
+  let created = [];
+  function loopNoise(out, type, freq, q) {
+    const src = ctx.createBufferSource();
+    created.push(src);
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.value = 1;
+    src.connect(f); f.connect(g); g.connect(out);
+    src.start();
+    return { src, g };
+  }
+  const running = {}; // name -> {out, inst, target, seen, nodes}
+  A.ambientsHeard = new Set(); // for tests
+  A.ambient = (name, level = 1) => {
+    if (!AMB[name]) return;
+    A.ambientsHeard.add(name);
+    const r = running[name];
+    if (r) { r.target = LB.clamp(level, 0, 1); r.seen = performance.now(); return; }
+    if (!live() || level <= 0.001) return;
+    const out = ctx.createGain();
+    out.gain.value = 0.0001;
+    out.connect(master);
+    created = [];
+    const inst = AMB[name].setup(out);
+    running[name] = { out, inst, srcs: created, target: LB.clamp(level, 0, 1), cur: 0, seen: performance.now() };
+    created = [];
+  };
+  /** called by the player every frame; fades ambients toward their targets and stops forgotten ones */
+  A.frame = (dt) => {
+    const now = performance.now();
+    for (const name in running) {
+      const r = running[name];
+      const want = now - r.seen > 160 || !live() ? 0 : r.target;
+      r.cur += (want - r.cur) * Math.min(1, dt * 6);
+      try {
+        r.out.gain.setTargetAtTime(Math.max(0.0001, r.cur * (r.inst.level || 0.05)), ctx.currentTime, 0.03);
+        if (r.inst.step && r.cur > 0.01) r.inst.step(dt, r.cur);
+      } catch (_) {}
+      if (want === 0 && r.cur < 0.01) {
+        try { r.srcs.forEach((x) => x.stop()); r.out.disconnect(); if (r.inst.stop) r.inst.stop(); } catch (_) {}
+        delete running[name];
+      }
+    }
+  };
+  A.stopAll = () => { for (const n in running) running[n].target = 0, running[n].seen = 0; };
+})();
+
+</script>
+<script>/* ---- js/course.js ---- */
+/* Day 1 course map: modules in order, each listing lesson ids in order. */
+LB.lessons = [];
+LB.lesson = (def) => LB.lessons.push(def); // lesson files load before the player, so the registry lives here
+LB.BOOK = { day: 1, key: 'la-d1', days: [[1, 'LLM basics'], [2, 'RAG and memory'], [3, 'Agent patterns']] };
+LB.COURSE = [
+  { n: '01', title: 'How a model works', group: 'matter', lessons: ['tokens', 'context'] },
+  { n: '02', title: 'From model to agent', group: 'laws', lessons: ['structured', 'tools', 'loop'] },
+];
+
+</script>
+<script>/* ---- lessons/00-common.js ---- */
+/* Shared drawing helpers for the agent lessons (LB.ag). Plain text here is drawn with fillText, so underscores and
+   carets in code and JSON are safe (SC.rich and SC.pill would turn them into sub/superscripts). */
+(function () {
+  'use strict';
+  const SC = LB.sc;
+  const A = (LB.ag = {});
+  A.FILLS = ['s-blue', 's-green', 's-amber', 's-rose', 's-lilac'];
+
+  A.width = (ctx, str, size, weight) => {
+    ctx.font = LB.font(weight || 600, size, 'mono');
+    return ctx.measureText(str).width;
+  };
+  /** plain text; o: size, weight, color, align, alpha, maxW (shrinks to fit) */
+  A.text = (ctx, str, x, y, o = {}) => {
+    let size = o.size || 24;
+    if (o.maxW) {
+      const w = A.width(ctx, str, size, o.weight);
+      if (w > o.maxW) size *= o.maxW / w;
+    }
+    ctx.save();
+    if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+    ctx.font = LB.font(o.weight || 600, size, 'mono');
+    ctx.fillStyle = o.color || LB.color('ink');
+    ctx.textAlign = o.align || 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(str, x, y);
+    const w = ctx.measureText(str).width;
+    ctx.restore();
+    return w;
+  };
+  /** a numbered marker: the order to read the parts of a scene in */
+  A.badge = (ctx, x, y, n, o = {}) => {
+    const a = o.alpha ?? 1, r = o.r || 15;
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha *= a;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = LB.color('ink'); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = LB.color('panel'); ctx.stroke();
+    A.text(ctx, String(n), x, y + 1, { size: r * 1.15, weight: 700, align: 'center', color: LB.color('panel') });
+    ctx.restore();
+  };
+  /** a section heading with its reading-order number */
+  A.head = (ctx, n, str, x, y, size) => {
+    A.badge(ctx, x + 13, y, n, { r: 13 });
+    A.text(ctx, str, x + 36, y, { size, weight: 700, color: LB.color('ink-3'), maxW: 960 - x - 36 });
+  };
+  /** a token chip, left edge at x, centred on y; returns its width */
+  A.chip = (ctx, x, y, str, o = {}) => {
+    const size = o.size || 24, w = A.width(ctx, str, size) + size * 0.8, h = size * 1.7, a = o.alpha ?? 1;
+    if (a <= 0.01) return w;
+    ctx.save();
+    ctx.globalAlpha *= a;
+    LB.rrect(ctx, x, y - h / 2, w, h, size * 0.35);
+    ctx.fillStyle = o.fill || LB.color('s-blue');
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = o.stroke || LB.color('ink');
+    ctx.stroke();
+    A.text(ctx, str, x + w / 2, y + 1, { size, align: 'center', color: o.color });
+    ctx.restore();
+    return w;
+  };
+  /** wrapped row of chips; o: size, maxW, alpha(i), fill(i). Returns the y of the last row. */
+  A.chips = (ctx, toks, x, y, o = {}) => {
+    const size = o.size || 24, gap = size * 0.3, maxW = o.maxW || 880;
+    let cx = x, cy = y;
+    toks.forEach((t, i) => {
+      const w = A.width(ctx, t, size) + size * 0.8;
+      if (cx + w > x + maxW && cx > x) { cx = x; cy += size * 2.1; }
+      A.chip(ctx, cx, cy, t, { size, alpha: o.alpha ? o.alpha(i) : 1, fill: o.fill ? o.fill(i) : LB.color(A.FILLS[i % A.FILLS.length]) });
+      cx += w + gap;
+    });
+    return cy;
+  };
+  /** a titled card with centred lines of text that shrink to fit */
+  A.note = (ctx, x, y, w, h, title, lines, o = {}) => {
+    const a = o.alpha ?? 1;
+    if (a <= 0.01) return;
+    SC.card(ctx, x, y, w, h, { fill: o.fill, alpha: a, r: 14, lift: o.lift ?? 5 });
+    // shrink the text when the lines would not fit the card (phones enlarge text)
+    const rows = (lines || []).length * 1.4 + (title ? 1.35 : 0) + 0.9;
+    const size = Math.min(o.size || 20, h / rows);
+    let ty = y + size * 1.1;
+    if (title) {
+      A.text(ctx, title, x + 16, ty, { size: size * 0.8, weight: 700, color: LB.color('ink-3'), alpha: a, maxW: w - 32 });
+      ty += size * 1.35;
+    }
+    (lines || []).forEach((s, i) => A.text(ctx, s, x + 16, ty + i * size * 1.4, { size, alpha: a, maxW: w - 32, color: o.color }));
+  };
+  /** rough tokeniser for the demos: short words are one token, long words split into pieces, other scripts
+      break into syllable-sized pieces. Real tokenisers differ in detail; the proportions are similar. */
+  A.tok = (str) => {
+    const out = [];
+    (String(str).match(/[A-Za-z]+|\d+|\p{L}\p{M}*|[^\s]/gu) || []).forEach((w) => {
+      const n = /^[A-Za-z]+$/.test(w) && w.length > 7 ? 4 : /^\d+$/.test(w) && w.length > 3 ? 3 : 0;
+      if (!n) out.push(w);
+      else for (let i = 0; i < w.length; i += n) out.push(w.slice(i, i + n));
+    });
+    return out;
+  };
+  A.words = (str) => (String(str).trim().match(/\S+/g) || []).length;
+  A.num = (n) => Math.round(n).toLocaleString('en-IN');
+  /** text field for a "Your turn" box */
+  A.input = (parent, label, value, oninput) => {
+    const input = LB.h('input', { type: 'text', value, maxlength: 90, 'aria-label': label });
+    input.addEventListener('input', () => oninput(input.value));
+    parent.append(LB.h('label', { class: 'ag-field' }, LB.h('span', { class: 'lb-lab' }, label), input));
+    return input;
+  };
+})();
+
+</script>
+<script>/* ---- lessons/11-tokens.js ---- */
+/* Day 1.1 — Tokens, next-token prediction and temperature. Top: text broken into tokens. Bottom: the model's
+   probabilities for the next token. The probabilities are illustrative, not measured from a real model. */
+(function () {
+  'use strict';
+  const SC = LB.sc, A = LB.ag;
+  const SENT = 'The agent booked a flight to Bengaluru for Friday.';
+  const PROMPT = ['The', 'capital', 'of', 'India', 'is'];
+  const POS = [
+    [['New', 0.86], ['Delhi', 0.07], ['the', 0.03], ['a', 0.02], ['located', 0.02]],
+    [['Delhi', 0.97], ['York', 0.01], ['Zealand', 0.01], ['Town', 0.005], ['and', 0.005]],
+    [['.', 0.72], [',', 0.18], ['and', 0.05], ['which', 0.03], ['!', 0.02]],
+  ];
+  const WEATHER = ['The', 'weather', 'today', 'is'];
+  const BASE = [['sunny', 0.5], ['warm', 0.22], ['cloudy', 0.14], ['humid', 0.09], ['purple', 0.05]];
+  const STEP_T = { 3: 0, 4: 1.5, 6: 0.7 };
+
+  // temperature reshapes the distribution: p^(1/T), renormalised. T = 0 always takes the most likely token.
+  function atTemp(T) {
+    if (T < 0.05) return BASE.map((b, i) => (i === 0 ? 1 : 0));
+    const p = BASE.map((b) => Math.pow(b[1], 1 / T));
+    const s = p.reduce((a, b) => a + b, 0);
+    return p.map((x) => x / s);
+  }
+  function sample(p) {
+    let r = Math.random();
+    for (let i = 0; i < p.length; i++) { r -= p[i]; if (r <= 0) return i; }
+    return p.length - 1;
+  }
+
+  function init(S) {
+    const v = S.vars;
+    v.text = 'नमस्ते, I am learning AI agents!';
+    v.T = 0.7; v.hist = []; v.last = 0; v.pick = -1;
+  }
+  function enter(S) { const v = S.vars; v.hist = []; v.last = 0; v.pick = -1; }
+  function take(S, probs) {
+    const v = S.vars;
+    v.pick = sample(probs);
+    v.hist.push(v.pick);
+    if (v.hist.length > 7) v.hist.shift();
+    S.sfx('type', { vol: 0.6 });
+  }
+
+  function bars(ctx, S, words, probs, pick, y0) {
+    const F = (n) => S.fs(n);
+    words.forEach((wd, i) => {
+      const y = y0 + i * 58;
+      A.text(ctx, wd, 250, y, { size: F(24), align: 'right', maxW: 200 });
+      const p = S.ease('bar' + i, probs[i], 7);
+      const bw = Math.max(4, p * 520);
+      LB.rrect(ctx, 270, y - 20, bw, 40, 8);
+      ctx.fillStyle = i === pick ? LB.color('accent') : LB.color('s-blue');
+      ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = LB.color('ink'); ctx.stroke();
+      A.text(ctx, (p * 100 < 1 && p > 0 ? '<1' : Math.round(p * 100)) + '%', 270 + bw + 14, y, { size: F(20), color: LB.color('ink-2') });
+    });
+  }
+
+  function draw(ctx, S) {
+    const v = S.vars, step = S.step, F = (n) => S.fs(n);
+    const head = (s, y, n) => (n ? A.head(ctx, n, s, 60, y, F(20)) : A.text(ctx, s, 60, y, { size: F(20), weight: 700, color: LB.color('ink-3') }));
+
+    if (step <= 1) {
+      // what you type, then the same text as tokens
+      const toks = A.tok(SENT);
+      head(step === 0 ? 'WHAT YOU TYPE' : 'WHAT THE MODEL READS', 70);
+      if (step === 0) {
+        A.text(ctx, 'The agent booked a flight', 60, 190, { size: F(34), maxW: 880 });
+        A.text(ctx, 'to Bengaluru for Friday.', 60, 190 + F(52), { size: F(34), maxW: 880 });
+      } else {
+        A.chips(ctx, toks, 60, 170, { size: F(30), alpha: (i) => S.at(0.2 + i * 0.13, 0.3) });
+        const done = S.at(0.2 + toks.length * 0.13, 0.4);
+        SC.pill(ctx, 500, 520, `${A.words(SENT)} words became ${toks.length} tokens`, { kind: 'info', size: F(26), alpha: S.pop('count', done >= 1) });
+        SC.pill(ctx, 500, 600, 'long or rare words split into pieces', { kind: 'plain', size: F(20), alpha: S.pop('split', done >= 1 && S.t > 2.6) });
+      }
+      S.metric('words', String(A.words(SENT)));
+      S.metric('tokens', step === 0 ? '?' : String(toks.length), step === 0 ? 'warn' : '');
+      S.metric('temp', '—'); S.metric('pick', '—');
+      return;
+    }
+
+    if (step === 2) {
+      // the model writes one token at a time
+      const k = Math.min(3, Math.floor(S.t / 2.4)), phase = S.t - k * 2.4;
+      const gen = POS.slice(0, k).map((p) => p[0][0]);
+      head('TEXT SO FAR', 70, 1);
+      A.chips(ctx, PROMPT.concat(gen), 60, 140, { size: F(28), fill: (i) => LB.color(i < PROMPT.length ? 's-grey' : 's-green') });
+      head(k < 3 ? 'THE MODEL\'S GUESS FOR THE NEXT TOKEN' : 'IT CHOSE TO STOP', 260, 2);
+      const cur = POS[Math.min(k, 2)];
+      bars(ctx, S, cur.map((c) => c[0]), cur.map((c) => c[1]), k < 3 && phase > 1.2 ? 0 : -1, 330);
+      S.cue('t' + k, k * 2.4 + 1.2, 'type');
+      SC.pill(ctx, 760, 640, 'one token, then repeat', { kind: 'good', size: F(22), icon: 'check', alpha: S.pop('rep', k >= 1) });
+      S.metric('words', '—'); S.metric('tokens', String(PROMPT.length + gen.length));
+      S.metric('temp', '—'); S.metric('pick', k < 3 && phase > 1.2 ? cur[0][0] : k >= 3 ? 'stop' : '…');
+      return;
+    }
+
+    // temperature: steps 3 and 4 are fixed, the try step uses the slider, the recap sits at 0.7
+    const T = S.isTry ? v.T : STEP_T[step] ?? 0.7;
+    const probs = atTemp(T);
+    if (!S.isTry && step !== 6 && S.t - v.last > 1.0) { v.last = S.t; take(S, probs); }
+    if (S.isTry) {
+      const toks = A.tok(v.text);
+      head('YOUR TEXT AS TOKENS', 50, 1);
+      A.chips(ctx, toks.slice(0, 40), 60, 105, { size: F(22), maxW: 890 });
+      S.metric('words', String(A.words(v.text))); S.metric('tokens', String(toks.length));
+    } else {
+      head('TEXT SO FAR', 70, 1);
+      A.chips(ctx, WEATHER.concat(v.pick >= 0 ? [BASE[v.pick][0]] : []), 60, 140, { size: F(28), fill: (i) => LB.color(i < 4 ? 's-grey' : 's-green') });
+      S.metric('words', '—'); S.metric('tokens', '—');
+    }
+    head(`NEXT TOKEN AFTER "The weather today is"  ·  TEMPERATURE ${T.toFixed(1)}`, 262, 2);
+    bars(ctx, S, BASE.map((b) => b[0]), probs, v.pick, 322);
+    head('PICKED', 640, 3);
+    let x = 110 + A.width(ctx, 'PICKED ', F(20), 700);
+    v.hist.forEach((h) => { x += A.chip(ctx, x, 640, BASE[h][0], { size: F(18), fill: LB.color(h === 0 ? 's-green' : h === 4 ? 's-rose' : 's-amber') }) + 8; });
+    const same = v.hist.length >= 4 && v.hist.every((h) => h === 0);
+    SC.pill(ctx, 800, 322, 'same answer every time', { kind: 'good', size: F(20), icon: 'check', alpha: S.pop('same', step === 3 && same) });
+    SC.pill(ctx, 800, 322, 'answers vary, some odd', { kind: 'warn', size: F(20), icon: 'warn', alpha: S.pop('vary', step === 4 && v.hist.length >= 4) });
+    S.metric('temp', T.toFixed(1), T < 0.3 ? 'good' : T > 1.2 ? 'warn' : '');
+    S.metric('pick', v.pick >= 0 ? BASE[v.pick][0] : '…', v.pick === 4 ? 'bad' : '');
+  }
+
+  function controls(box, S) {
+    const v = S.vars;
+    A.input(box, 'Your text', v.text, (t) => { v.text = t; });
+    LB.slider(box, { id: 'tk-temp', label: 'Temperature', min: 0, max: 2, step: 0.1, value: v.T, fmt: (x) => x.toFixed(1), oninput: (x) => { v.T = x; v.hist = []; v.pick = -1; } });
+    LB.btn(box, 'Sample a token', () => take(S, atTemp(v.T)), 'primary');
+    LB.btn(box, 'Sample 7', () => { for (let i = 0; i < 7; i++) take(S, atTemp(v.T)); });
+  }
+
+  LB.lesson({
+    id: 'tokens', module: 1, title: 'Tokens and temperature',
+    blurb: 'What a model actually reads, how it writes, and the one dial that makes it predictable or creative.',
+    minutes: 5, level: 'Beginner',
+    learn: ['Models read and write tokens, not words', 'A model only predicts the next token, again and again', 'Temperature controls how random the pick is', 'Agents and data extraction use a low temperature'],
+    metrics: [{ k: 'words', label: 'Words' }, { k: 'tokens', label: 'Tokens' }, { k: 'temp', label: 'Temperature' }, { k: 'pick', label: 'Model picks' }],
+    steps: [
+      { label: 'Text', tag: 'setup', title: 'You send a sentence', text: ['You type words. The model never sees words.'], metrics: {} },
+      { label: 'Tokens', tag: 'key', title: 'It is cut into tokens', text: ['A token is a word or a piece of a word.', 'Limits and prices are counted in tokens.'],
+        callout: { kind: 'key', text: 'In English, 1 token is roughly ¾ of a word. Hindi needs more tokens per word.' }, learn: 0 },
+      { label: 'Next token', tag: 'watch', title: 'It guesses the next token', text: ['The model scores every possible next token and takes one.', 'That token joins the text and it guesses again, until it picks "stop".'],
+        callout: { kind: 'key', text: 'Every chatbot and agent is this one loop.' }, learn: 1 },
+      { label: 'T = 0', tag: 'watch', title: 'Temperature 0: always the top pick', text: ['At temperature 0 the most likely token wins every time.', 'Same input, same output.'],
+        callout: { kind: 'life', text: 'Use this for agents, extraction and anything your code depends on.' }, learn: 2 },
+      { label: 'T = 1.5', tag: 'problem', title: 'High temperature: a dice roll', text: ['Higher temperature flattens the scores, so unlikely tokens get picked.', 'Good for variety. Bad for reliability.'],
+        changes: [['up', 'Variety'], ['down', 'Consistency'], ['warn', 'Odd picks like "purple"']], learn: 3 },
+      { label: 'Try it', tag: 'try', title: 'Your turn', text: ['Type any text, in English or Hindi, and count its tokens.', 'Then move the temperature and sample. Find where "purple" first shows up.'], try: true },
+      { label: 'Recap', tag: 'recap', title: 'Tokens and temperature', text: ['<b>Token:</b> the unit a model reads, writes and bills.', '<b>Generation:</b> predict one token, add it, repeat.', '<b>Temperature:</b> 0 for consistent, higher for varied.', '<b>For agents:</b> keep it low.'] },
+    ],
+    scene: { init, enter, draw, controls },
+  });
+})();
+
+</script>
+<script>/* ---- lessons/12-context.js ---- */
+/* Day 1.2 — The context window. Left: every message sent on this call. Right: how full the window is.
+   Model: a 200-token system prompt; each turn adds one user message and one reply of `m` tokens each.
+   Call t sends 200 + (2t - 1) * m input tokens, so n calls send 200n + m * n^2 in total. */
+(function () {
+  'use strict';
+  const SC = LB.sc, A = LB.ag;
+  const SYS = 200, PRICE = 3; // example price: dollars per million input tokens
+  const PLAN = [
+    { turns: 1, m: 300, win: 4000 }, { turns: 2, m: 300, win: 4000 }, { turns: 'grow', m: 300, win: 4000 },
+    { turns: 8, m: 300, win: 4000 }, { turns: 20, m: 150, win: 200000, view: 'cost' }, null, { turns: 5, m: 300, win: 4000 },
+  ];
+
+  /** the messages of call `t`, with the oldest dropped until they fit the window */
+  function call(t, m, win) {
+    const msgs = [{ r: 'system', tok: SYS }];
+    for (let i = 1; i <= t; i++) {
+      msgs.push({ r: 'user', n: i, tok: m });
+      if (i < t) msgs.push({ r: 'assistant', n: i, tok: m });
+    }
+    let sent = msgs.reduce((a, x) => a + x.tok, 0), dropped = 0;
+    for (let i = 1; i < msgs.length - 1 && sent > win; i++) { msgs[i].drop = true; sent -= msgs[i].tok; dropped++; }
+    return { msgs, sent, dropped, over: sent > win };
+  }
+
+  function init(S) { Object.assign(S.vars, { turns: 10, m: 300, win: 4000, view: 'msgs' }); }
+
+  function draw(ctx, S) {
+    const v = S.vars, F = (n) => S.fs(n);
+    const p = S.isTry ? v : PLAN[S.step];
+    const turns = p.turns === 'grow' ? Math.min(6, 2 + Math.floor(S.t / 1.1)) : p.turns;
+    const view = S.isTry ? v.view : p.view || 'msgs';
+    const c = call(turns, p.m, p.win);
+    let total = 0;
+    const per = [];
+    for (let t = 1; t <= turns; t++) { const s = call(t, p.m, p.win).sent; per.push(s); total += s; }
+
+    A.head(ctx, 1, view === 'cost' ? 'INPUT TOKENS BILLED ON EACH CALL' : `EVERYTHING SENT ON CALL ${turns}`, 60, 50, F(20));
+    if (view === 'cost') {
+      // one bar per call: each call pays again for all the history before it
+      const max = Math.max(...per), bw = Math.min(40, 520 / per.length);
+      per.forEach((s, i) => {
+        const h = (s / max) * 480 * S.at(i * 0.05, 0.4), x = 60 + i * (bw + 4);
+        LB.rrect(ctx, x, 620 - h, bw, h, 5);
+        ctx.fillStyle = LB.color('s-amber'); ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = LB.color('ink'); ctx.stroke();
+      });
+      A.text(ctx, 'call 1', 60, 650, { size: F(18), color: LB.color('ink-3') });
+      A.text(ctx, 'call ' + turns, 60 + per.length * (bw + 4), 650, { size: F(18), color: LB.color('ink-3'), align: 'right' });
+    } else {
+      const rowH = Math.min(50, 550 / c.msgs.length), fills = { system: 's-lilac', user: 's-blue', assistant: 's-green' };
+      c.msgs.forEach((msg, i) => {
+        const y = 80 + i * rowH, a = msg.drop ? 0.28 : 1;
+        ctx.save();
+        ctx.globalAlpha = a * S.pop('row' + i, true, 10);
+        LB.rrect(ctx, 60, y, 520, rowH - 5, Math.min(10, rowH / 3));
+        ctx.fillStyle = LB.color(fills[msg.r]); ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = LB.color('ink'); ctx.stroke();
+        if (rowH >= 24) {
+          const ts = Math.min(F(20), rowH * 0.5);
+          A.text(ctx, msg.drop ? 'forgotten' : msg.r + (msg.n ? ' ' + msg.n : ' prompt'), 76, y + (rowH - 5) / 2, { size: ts });
+          A.text(ctx, msg.tok + ' tok', 564, y + (rowH - 5) / 2, { size: ts, align: 'right', color: LB.color('ink-2') });
+        }
+        ctx.restore();
+      });
+      SC.pill(ctx, 320, 665, 'the whole history is sent again', { kind: 'info', size: F(20), alpha: S.pop('resend', S.step === 1) });
+      SC.pill(ctx, 320, 665, `${c.dropped} oldest messages no longer fit`, { kind: 'bad', size: F(20), icon: 'warn', alpha: S.pop('drop', c.dropped > 0) });
+    }
+
+    // the window meter
+    const frac = S.ease('fill', Math.min(1, c.sent / p.win), 5), kind = c.dropped > 0 ? 'bad' : frac > 0.8 ? 'warn' : 'good';
+    A.head(ctx, 2, 'HOW FULL IS THE WINDOW', 660, 50, F(20));
+    SC.arrow(ctx, [[592, 350], [722, 350]], { lw: 4, head: 12, flow: S.time });
+    SC.card(ctx, 730, 80, 120, 540, { r: 14 });
+    ctx.save();
+    LB.rrect(ctx, 736, 86 + 528 * (1 - frac), 108, 528 * frac, 9);
+    ctx.fillStyle = LB.color(kind === 'good' ? 's-green' : kind === 'warn' ? 's-amber' : 's-rose');
+    ctx.fill();
+    ctx.restore();
+    A.text(ctx, Math.round((c.sent / p.win) * 100) + '%', 790, 350, { size: F(30), weight: 700, align: 'center' });
+    A.text(ctx, 'holds ' + A.num(p.win), 790, 652, { size: F(18), align: 'center', color: LB.color('ink-2') });
+
+    S.metric('call', String(turns));
+    S.metric('sent', A.num(c.sent) + ' tok', kind === 'good' ? '' : kind);
+    S.metric('lost', String(c.dropped), c.dropped ? 'bad' : 'good');
+    S.metric('total', `${A.num(total)} tok · $${((total / 1e6) * PRICE).toFixed(2)}`);
+    S.when('lost', c.dropped > 0, 'bad');
+  }
+
+  function controls(box, S) {
+    const v = S.vars;
+    LB.slider(box, { id: 'cx-turns', label: 'Turns', min: 1, max: 40, step: 1, value: v.turns, oninput: (x) => { v.turns = x; } });
+    LB.slider(box, { id: 'cx-m', label: 'Tokens per message', min: 50, max: 2000, step: 50, value: v.m, oninput: (x) => { v.m = x; } });
+    LB.seg(box, { label: 'Window', options: [[4000, '4k'], [32000, '32k'], [200000, '200k']], value: v.win, onchange: (x) => { v.win = x; } });
+    LB.seg(box, { label: 'Show', options: [['msgs', 'Messages'], ['cost', 'Cost per call']], value: v.view, onchange: (x) => { v.view = x; } });
+  }
+
+  LB.lesson({
+    id: 'context', module: 1, title: 'The context window',
+    blurb: 'Why a chatbot forgets, and why step ten of an agent costs more than step one.',
+    minutes: 5, level: 'Beginner',
+    learn: ['The model remembers nothing between calls', 'Your code resends the whole history every time', 'When the window is full, something must be dropped', 'Total cost grows with the square of the number of turns'],
+    metrics: [{ k: 'call', label: 'Call' }, { k: 'sent', label: 'Sent this call' }, { k: 'lost', label: 'Forgotten' }, { k: 'total', label: 'Billed so far' }],
+    steps: [
+      { label: 'One call', tag: 'setup', title: 'One call, two messages', text: ['A call is a list of messages: the system prompt with your rules, then the user.', 'The model reads them, replies, and forgets everything.'], learn: 0 },
+      { label: 'Stateless', tag: 'key', title: 'The second call resends the first', text: ['The model has no memory. To continue the chat, your code sends the old messages again with the new one.'],
+        callout: { kind: 'key', text: 'Memory is never in the model. It is whatever your code puts back into the context.' }, learn: 1 },
+      { label: 'Grows', tag: 'watch', title: 'Every turn makes the next call bigger', text: ['Two more messages each turn. The window fills a little more on every call.'] },
+      { label: 'Full', tag: 'problem', title: 'The window is full', text: ['The context window is a hard limit on tokens per call.', 'Past it, the oldest messages are cut, or summarised. The model cannot see them any more.'],
+        callout: { kind: 'life', text: 'This is why a long chat "forgets" what you said at the start.' }, learn: 2 },
+      { label: 'Cost', tag: 'key', title: 'You pay for the history every time', text: ['Each bar is one call. Later calls are taller because they carry everything before them.', '20 turns of 150-token messages bill 64,000 input tokens, not 6,000.'],
+        callout: { kind: 'formula', text: 'Twice the turns costs about four times as much.' }, learn: 3 },
+      { label: 'Try it', tag: 'try', title: 'Your turn', text: ['Make the model forget something with a 4k window. Then fix it with a bigger window.', 'Switch to cost and watch the total as you add turns.'], try: true },
+      { label: 'Recap', tag: 'recap', title: 'The context window', text: ['<b>Stateless:</b> each call starts from nothing.', '<b>Context:</b> everything the model can see on this call.', '<b>Limit:</b> when it is full, old messages drop out.', '<b>Cost:</b> history is paid for again on every call.'] },
+    ],
+    scene: { init, draw, controls },
+  });
+})();
+
+</script>
+<script>/* ---- lessons/21-structured.js ---- */
+/* Day 1.3 — Structured output. A document goes into the model; the reply is either prose or JSON that matches
+   a schema; a line of code then tries to read one field from it. */
+(function () {
+  'use strict';
+  const SC = LB.sc, A = LB.ag;
+  const DOCS = {
+    invoice: {
+      name: 'Invoice', doc: ['INVOICE #4471', 'Sharma Traders', 'Total: Rs 12,400', 'Due: 5 Jan 2027'],
+      prose: ['Sure! This invoice is from', 'Sharma Traders. The total', 'comes to Rs 12,400 and it', 'is due on 5 January.'],
+      fields: [['vendor', 'string', '"Sharma Traders"'], ['amount', 'number', '12400'], ['due', 'date', '"2027-01-05"']],
+      read: 'amount', slip: '"twelve thousand"',
+    },
+    hotel: {
+      name: 'Booking', doc: ['Booking confirmed', 'Lake View Inn, Udaipur', '2 nights from 14 Feb', 'Guests: 3'],
+      prose: ['Great news, your stay at', 'Lake View Inn is confirmed', 'for two nights starting', '14 February, three guests.'],
+      fields: [['hotel', 'string', '"Lake View Inn"'], ['nights', 'number', '2'], ['guests', 'number', '3']],
+      read: 'nights', slip: '"two"',
+    },
+    ticket: {
+      name: 'Support ticket', doc: ['From: Meera', '"My order 8841 arrived', 'broken. I want a', 'refund today."'],
+      prose: ['The customer, Meera, is', 'upset that order 8841', 'arrived broken and would', 'like a refund.'],
+      fields: [['order_id', 'number', '8841'], ['issue', 'string', '"damaged"'], ['wants_refund', 'boolean', 'true']],
+      read: 'order_id', slip: '"order 8841"',
+    },
+  };
+  // per step: reply mode. prose | schema (empty slots) | json | slip (wrong type, then a retry fixes it)
+  const MODE = ['prose', 'schema', 'json', 'slip', null, 'json'];
+
+  function init(S) { Object.assign(S.vars, { doc: 'invoice', schema: 'on', slip: 'no', t0: 0 }); }
+  const reset = (S) => { S.vars.t0 = S.time; };
+
+  function draw(ctx, S) {
+    const v = S.vars, F = (n) => S.fs(n);
+    const d = DOCS[S.isTry ? v.doc : 'invoice'];
+    const mode = S.isTry ? (v.schema === 'off' ? 'prose' : v.slip === 'yes' ? 'slip' : 'json') : MODE[S.step];
+    const t = S.isTry ? S.time - v.t0 : S.t;
+    const retried = mode === 'slip' && t > 3.4;   // the validator has rejected the reply and the retry is back
+    const caught = mode === 'slip' && t > 1.8 && !retried;
+
+    // document -> model -> reply
+    A.note(ctx, 40, 110, 300, 250, d.name.toUpperCase(), d.doc, { size: F(20), fill: LB.color('s-amber') });
+    SC.card(ctx, 400, 185, 170, 100, { fill: LB.color('s-lilac'), r: 18 });
+    A.text(ctx, 'MODEL', 485, 235, { size: F(24), weight: 700, align: 'center' });
+    SC.arrow(ctx, [[344, 235], [396, 235]], { lw: 4, head: 12, flow: S.time });
+    SC.arrow(ctx, [[574, 235], [626, 235]], { lw: 4, head: 12, flow: S.time });
+    if (mode !== 'prose') {
+      SC.pill(ctx, 485, 64, 'schema: the shape you want', { kind: 'accent', size: F(18), alpha: S.pop('sch', true) });
+      SC.arrow(ctx, [[485, 86], [485, 180]], { lw: 3, head: 10, color: LB.color('accent') });
+    }
+    const X = 630, W = 340;
+    A.badge(ctx, 44, 114, 1); A.badge(ctx, 404, 189, 2);
+    if (mode === 'prose') {
+      A.note(ctx, X, 110, W, 250, 'REPLY: FREE TEXT', d.prose, { size: F(19) });
+    } else {
+      SC.card(ctx, X, 110, W, 250, { r: 14, fill: caught ? LB.color('s-rose') : undefined });
+      A.text(ctx, mode === 'schema' ? 'SCHEMA' : 'REPLY: JSON', X + 16, 136, { size: F(16), weight: 700, color: LB.color('ink-3') });
+      A.text(ctx, '{', X + 16, 170, { size: F(20) });
+      d.fields.forEach(([k, type, val], i) => {
+        const y = 204 + i * 36, isRead = k === d.read;
+        const shown = mode === 'schema' ? type : isRead && mode === 'slip' && !retried ? d.slip : val;
+        const a = mode === 'schema' ? 1 : S.isTry ? LB.clamp((t - 0.3 - i * 0.35) / 0.3, 0, 1) : S.at(0.3 + i * 0.35, 0.3);
+        const kw = A.text(ctx, `"${k}":`, X + 36, y, { size: F(19), maxW: 170 });
+        A.text(ctx, shown, X + 48 + kw, y, { size: F(19), maxW: W - 64 - kw, alpha: a, weight: mode === 'schema' ? 500 : 700,
+          color: mode === 'schema' ? LB.color('ink-3') : isRead && mode === 'slip' && !retried ? LB.color('bad') : LB.color('good') });
+      });
+      A.text(ctx, '}', X + 16, 204 + d.fields.length * 36, { size: F(20) });
+    }
+    A.badge(ctx, X + 4, 114, 3);
+    SC.pill(ctx, X + W / 2, 395, `"${d.read.replace(/_/g, ' ')}" must be a ${d.fields.find((f) => f[0] === d.read)[1]}: retry`, { kind: 'bad', size: F(18), icon: 'warn', alpha: S.pop('caught', caught) });
+    SC.pill(ctx, X + W / 2, 395, 'second try passes the check', { kind: 'good', size: F(18), icon: 'check', alpha: S.pop('retry', retried) });
+
+    // your code reads one field
+    const ready = mode === 'json' ? t > 1.6 : mode === 'slip' ? retried : mode === 'prose';
+    const ok = mode === 'json' || (mode === 'slip' && retried);
+    A.head(ctx, 4, 'YOUR CODE READS ONE FIELD', 40, 470, F(18));
+    SC.arrow(ctx, [[X + W / 2, 420], [X + W / 2, 488]], { lw: 4, head: 12, flow: S.time });
+    SC.card(ctx, 40, 495, 930, 150, { r: 14, fill: LB.color('s-grey') });
+    A.text(ctx, `value = reply["${d.read}"]`, 64, 545, { size: F(26), maxW: 880 });
+    const val = d.fields.find((f) => f[0] === d.read)[2];
+    if (mode === 'schema') A.text(ctx, 'waiting for a reply…', 64, 600, { size: F(22), color: LB.color('ink-3') });
+    else if (!ready) A.text(ctx, caught ? 'validator rejected the reply, asking again…' : '…', 64, 600, { size: F(22), color: LB.color('ink-3'), maxW: 880 });
+    else A.text(ctx, ok ? `value = ${val}` : 'Error: the reply is a paragraph, not data', 64, 600, { size: F(24), weight: 700, color: LB.color(ok ? 'good' : 'bad'), maxW: 880 });
+    S.when('ok', ready && ok, 'ding');
+    S.when('fail', ready && !ok && t > 0.8, 'bad');
+    S.when('catch', caught, 'warn');
+
+    S.metric('format', mode === 'prose' ? 'Free text' : mode === 'schema' ? 'Schema set' : 'JSON', mode === 'prose' ? 'warn' : 'good');
+    S.metric('valid', mode === 'prose' ? 'No schema' : mode === 'schema' ? '—' : caught ? 'Rejected' : ready || mode === 'json' ? 'Matches' : '…', caught || mode === 'prose' ? 'bad' : 'good');
+    S.metric('read', mode === 'schema' || !ready ? '…' : ok ? 'Yes' : 'No', mode === 'schema' || !ready ? '' : ok ? 'good' : 'bad');
+  }
+
+  function controls(box, S) {
+    const v = S.vars;
+    reset(S);
+    LB.seg(box, { label: 'Document', options: [['invoice', 'Invoice'], ['hotel', 'Booking'], ['ticket', 'Ticket']], value: v.doc, onchange: (x) => { v.doc = x; reset(S); } });
+    LB.seg(box, { label: 'Schema', options: [['on', 'On'], ['off', 'Off']], value: v.schema, onchange: (x) => { v.schema = x; reset(S); } });
+    LB.seg(box, { label: 'Model slips', options: [['no', 'No'], ['yes', 'Yes']], value: v.slip, onchange: (x) => { v.slip = x; reset(S); } });
+    LB.btn(box, 'Run again', () => reset(S), 'primary');
+  }
+
+  LB.lesson({
+    id: 'structured', module: 2, title: 'Structured output',
+    blurb: 'How to get an answer your code can read, instead of a paragraph it has to guess at.',
+    minutes: 4, level: 'Beginner',
+    learn: ['Free text is for people; code needs fields', 'A schema tells the model the exact shape to return', 'Always validate the reply, and retry when it fails'],
+    metrics: [{ k: 'format', label: 'Reply format' }, { k: 'valid', label: 'Matches schema' }, { k: 'read', label: 'Code can read it' }],
+    steps: [
+      { label: 'Free text', tag: 'problem', title: 'A friendly paragraph breaks your code', text: ['You ask for the invoice amount. The model answers like a person.', 'Your code wanted a number in a known place.'], learn: 0 },
+      { label: 'Schema', tag: 'fix', title: 'Give it a schema', text: ['A schema lists the fields you want and the type of each.', 'You send it with the request.'],
+        callout: { kind: 'key', text: 'A schema is a form. The model fills in the blanks.' }, learn: 1 },
+      { label: 'JSON', tag: 'watch', title: 'The reply is data', text: ['Now the reply is JSON in exactly that shape.', 'One line of code reads the amount.'] },
+      { label: 'Validate', tag: 'key', title: 'Check it, then retry', text: ['Models still slip: here the amount came back as words.', 'A validator catches it and your code asks again.'],
+        callout: { kind: 'warn', text: 'Never trust a reply because it looks like JSON. Validate every time.' }, learn: 2 },
+      { label: 'Try it', tag: 'try', title: 'Your turn', text: ['Turn the schema off and see what your code gets.', 'Turn it on, make the model slip, and watch the retry.'], try: true },
+      { label: 'Recap', tag: 'recap', title: 'Structured output', text: ['<b>Schema:</b> the fields and types you want back.', '<b>JSON reply:</b> data your code reads directly.', '<b>Validate and retry:</b> the safety net.', 'Tool calling, next, is built on exactly this.'] },
+    ],
+    scene: { init, enter: reset, draw, controls },
+  });
+})();
+
+</script>
+<script>/* ---- lessons/22-tools.js ---- */
+/* Day 1.4 — Tool calling. Three lanes (user, model, your code); messages appear down the page as the call
+   moves between them. The model only writes a request; your code runs the tool. */
+(function () {
+  'use strict';
+  const SC = LB.sc, A = LB.ag;
+  const Q = {
+    weather: { label: 'Weather', q: ['Weather in Pune', 'right now?'], tool: 'get_weather', args: ['{"city": "Pune"}'], result: ['{"temp": 29,', ' "sky": "clear"}'], ans: ['29 °C and clear', 'in Pune.'] },
+    math: { label: '23 × 47', q: ['What is 23 × 47?'], tool: 'calculator', args: ['{"expr": "23 * 47"}'], result: ['1081'], ans: ['23 × 47 = 1081.'] },
+    order: { label: 'Order', q: ['Where is my', 'order 8841?'], tool: 'get_order', args: ['{"id": 8841}'], result: ['{"status":', ' "shipped"}'], ans: ['Order 8841 has', 'shipped.'] },
+    joke: { label: 'Joke', q: ['Tell me a joke.'], tool: null, ans: ['Why did the agent', 'never finish? No', 'stop condition.'] },
+  };
+  const TOOLS = ['get_weather', 'calculator', 'get_order'];
+  const COL = { user: 30, model: 350, code: 670 }, CW = 300;
+  // rows shown per step: [has tools, rows visible]; the try step plays all rows on a clock
+  const PLAN = [[false, 2], [true, 1], [true, 2], [true, 3], [true, 4], null, [true, 4]];
+
+  function init(S) { Object.assign(S.vars, { q: 'weather', t0: 0 }); }
+  const reset = (S) => { S.vars.t0 = S.time; };
+
+  function draw(ctx, S) {
+    const v = S.vars, F = (n) => S.fs(n), step = S.step;
+    const q = Q[S.isTry ? v.q : 'weather'];
+    const hasTools = S.isTry ? true : PLAN[step][0];
+    const t = S.isTry ? S.time - v.t0 : S.t;
+    const uses = hasTools && q.tool;
+    // rows: question, (tool call, result,) answer
+    const rows = [{ col: 'user', title: 'USER', lines: q.q, fill: 's-blue' }];
+    if (uses) {
+      rows.push({ col: 'model', title: 'TOOL CALL: ' + q.tool, lines: q.args, fill: 's-lilac' });
+      rows.push({ col: 'code', title: 'TOOL RESULT', lines: q.result, fill: 's-green' });
+      rows.push({ col: 'model', title: 'ANSWER', lines: q.ans, fill: 's-lilac' });
+    } else if (hasTools) rows.push({ col: 'model', title: 'ANSWER', lines: q.ans, fill: 's-lilac' });
+    else rows.push({ col: 'model', title: 'ANSWER', lines: ['I can\'t know that.', 'I have no live data.'], fill: 's-rose' });
+    const visible = S.isTry ? Math.min(rows.length, 1 + Math.floor(t / 1.3)) : Math.min(rows.length, step === 0 ? 1 + (t > 1.2 ? 1 : 0) : PLAN[step][1]);
+
+    // lane headers
+    [['user', 'USER'], ['model', 'MODEL'], ['code', 'YOUR CODE']].forEach(([k, name]) => {
+      SC.card(ctx, COL[k], 30, CW, 52, { fill: LB.color('s-grey'), r: 12, lift: 3 });
+      A.text(ctx, name, COL[k] + CW / 2, 57, { size: F(22), weight: 700, align: 'center' });
+      ctx.save();
+      ctx.setLineDash([6, 10]); ctx.strokeStyle = LB.color('rule'); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(COL[k] + CW / 2, 90); ctx.lineTo(COL[k] + CW / 2, 690); ctx.stroke();
+      ctx.restore();
+    });
+    // the tools your code offers
+    if (hasTools) {
+      const lit = uses && visible >= 2 ? q.tool : null;
+      TOOLS.forEach((name, i) => {
+        const a = S.pop('tool' + i, step !== 1 || S.t > 0.3 + i * 0.3);
+        A.chip(ctx, COL.code + 20, 122 + i * 44, name + '()', { size: F(17), alpha: a, fill: LB.color(name === lit ? 's-amber' : 'panel') });
+      });
+      const told = S.pop('told', step !== 1 || S.t > 1.4);
+      SC.arrow(ctx, [[COL.code - 6, 122], [COL.model + CW + 8, 122]], { lw: 3, head: 10, color: LB.color('accent'), progress: told });
+      SC.pill(ctx, COL.model + CW / 2, 122, 'knows 3 tools exist', { kind: 'accent', size: F(18), alpha: told });
+    }
+    // message rows
+    const ROW_Y = 260, ROW_H = 112;
+    rows.forEach((r, i) => {
+      const a = S.pop('row' + i, i < visible);
+      const y = ROW_Y + i * ROW_H;
+      A.note(ctx, COL[r.col] + 10, y, CW - 20, 96, r.title, r.lines, { size: F(18), fill: LB.color(r.fill), alpha: a });
+      A.badge(ctx, COL[r.col] + 14, y + 4, i + 1, { alpha: a });
+      if (i > 0 && a > 0.01) {
+        // from the side of the previous card, down the gap between the lanes, into the side of this card
+        const prev = rows[i - 1], x0 = COL[prev.col] + CW / 2, x1 = COL[r.col] + CW / 2, dir = Math.sign(x1 - x0);
+        const e0 = x0 + dir * (CW / 2 - 10), e1 = x1 - dir * (CW / 2 - 10), xm = (e0 + e1) / 2;
+        SC.arrow(ctx, [[e0, y - ROW_H + 48], [xm, y - ROW_H + 48], [xm, y + 48], [e1 - dir * 4, y + 48]], { lw: 3, head: 10, progress: a, color: LB.color('ink-2') });
+      }
+    });
+    // the user sees only the final answer
+    const done = visible >= rows.length;
+    const last = rows[rows.length - 1];
+    if (done && last.title === 'ANSWER') {
+      const y = ROW_Y + (rows.length - 1) * ROW_H + 48;
+      SC.arrow(ctx, [[COL.model + 4, y], [COL.user + CW / 2 + 60, y]], { lw: 3, head: 10, progress: S.pop('back', true), color: LB.color('ink-2') });
+    }
+    SC.pill(ctx, COL.user + CW / 2, 610, 'the model only asks', { kind: 'warn', size: F(18), alpha: S.pop('asks', step === 2 && S.t > 0.8) });
+    SC.pill(ctx, COL.code + CW / 2, 640, 'your code runs it', { kind: 'good', size: F(18), icon: 'check', alpha: S.pop('runs', step === 3 && S.t > 0.6) });
+    SC.pill(ctx, COL.code + CW / 2, 420, 'no tool needed', { kind: 'info', size: F(18), alpha: S.pop('none', S.isTry && !q.tool && done) });
+    S.when('call', uses && visible >= 2, 'click');
+    S.when('res', uses && visible >= 3, 'beep');
+    S.when('ans', done && hasTools, 'ding');
+    S.when('stuck', done && !hasTools, 'bad');
+
+    S.metric('tools', hasTools ? '3' : '0', hasTools ? 'good' : 'bad');
+    S.metric('call', !hasTools ? 'None' : uses ? (visible >= 2 ? q.tool : '…') : 'None needed', '');
+    S.metric('runs', uses && visible >= 3 ? 'Your code' : '—', uses && visible >= 3 ? 'good' : '');
+    S.metric('answer', !done ? '…' : hasTools ? 'Grounded' : 'Cannot answer', !done ? '' : hasTools ? 'good' : 'bad');
+  }
+
+  function controls(box, S) {
+    const v = S.vars;
+    reset(S);
+    LB.seg(box, { label: 'Ask', options: Object.keys(Q).map((k) => [k, Q[k].label]), value: v.q, onchange: (x) => { v.q = x; reset(S); } });
+    LB.btn(box, 'Run again', () => reset(S), 'primary');
+  }
+
+  LB.lesson({
+    id: 'tools', module: 2, title: 'Tool calling',
+    blurb: 'A model can only write text. This is how that text turns into real actions.',
+    minutes: 5, level: 'Beginner',
+    learn: ['A model alone cannot look anything up or do anything', 'You describe tools; the model chooses one and writes the arguments', 'Your code runs the tool, never the model', 'The result goes back to the model, which writes the answer'],
+    metrics: [{ k: 'tools', label: 'Tools offered' }, { k: 'call', label: 'Tool requested' }, { k: 'runs', label: 'Who runs it' }, { k: 'answer', label: 'Answer' }],
+    steps: [
+      { label: 'Stuck', tag: 'problem', title: 'A model alone cannot check the weather', text: ['It knows only its training data and what is in the context.', 'Anything live is out of reach.'], learn: 0 },
+      { label: 'Describe', tag: 'fix', title: 'Tell it which tools exist', text: ['With each call you send a list of tools: a name, what it does, and the inputs it takes.', 'That input list is a schema, as in the last lesson.'], learn: 1 },
+      { label: 'Request', tag: 'key', title: 'The model writes a tool call', text: ['Instead of an answer, it returns structured output: which tool, with which arguments.'],
+        callout: { kind: 'key', text: 'A tool call is only a request. Nothing has happened yet.' }, learn: 1 },
+      { label: 'Run', tag: 'watch', title: 'Your code runs the tool', text: ['Your code reads the request, calls the real function or API, and gets a result.', 'You decide whether to allow it at all.'],
+        callout: { kind: 'warn', text: 'This is where permissions and safety checks live.' }, learn: 2 },
+      { label: 'Answer', tag: 'watch', title: 'The result goes back to the model', text: ['You call the model again with the result added to the context.', 'Now it can answer from real data.'], learn: 3 },
+      { label: 'Try it', tag: 'try', title: 'Your turn', text: ['Ask different things and watch which tool is requested.', 'One of them needs no tool at all.'], try: true },
+      { label: 'Recap', tag: 'recap', title: 'Tool calling', text: ['<b>Describe:</b> name, purpose, input schema.', '<b>Request:</b> the model picks a tool and fills the arguments.', '<b>Run:</b> your code executes it and may refuse.', '<b>Return:</b> the result goes into the context for the next call.'] },
+    ],
+    scene: { init, enter: reset, draw, controls },
+  });
+})();
+
+</script>
+<script>/* ---- lessons/23-loop.js ---- */
+/* Day 1.5 — The agent loop. A ring of four stations (model decides, tool call, your code runs it, result into
+   the context) with a marker going round; each lap adds a row to the log. The loop ends when the model answers
+   without a tool call, or when the step limit stops it.
+   Context model for the cost chip: call k (0-based) sends 500 + 400k input tokens. */
+(function () {
+  'use strict';
+  const SC = LB.sc, A = LB.ag;
+  const LAP = 2.2, CX = 315, CY = 385, R = 185;
+  const NODES = [['Model decides', 's-lilac'], ['Tool call', 's-blue'], ['Your code runs it', 's-green'], ['Result joins context', 's-amber']];
+  // what the task needs, by how the booking tool behaves
+  const SCRIPT = {
+    ok: [['search_flights', 1], ['check_calendar', 1], ['book_flight', 1]],
+    flaky: [['search_flights', 1], ['check_calendar', 1], ['book_flight', 0], ['book_flight', 0], ['book_flight', 1]],
+    down: [['search_flights', 1], ['check_calendar', 1]],
+  };
+  // per step: tool behaviour, step limit, clock offset (99 = show the finished run)
+  const PLAN = [['ok', 10, -1], ['ok', 10, 0], ['ok', 10, 99], ['down', 999, 0], ['down', 6, 0], null, ['ok', 10, 99]];
+  const lapAt = (mode, k) => SCRIPT[mode][k] || (mode === 'down' ? ['book_flight', 0] : null);
+
+  function init(S) { Object.assign(S.vars, { mode: 'flaky', max: 6, t0: 0 }); }
+  const reset = (S) => { S.vars.t0 = S.time; };
+
+  function draw(ctx, S) {
+    const v = S.vars, F = (n) => S.fs(n);
+    const [mode, max, off] = S.isTry ? [v.mode, v.max, 0] : PLAN[S.step];
+    const idle = off < 0;
+    const t = idle ? 0 : (S.isTry ? S.time - v.t0 : S.t) + off * LAP;
+    const need = mode === 'down' ? Infinity : SCRIPT[mode].length;   // laps before the model can answer
+    const laps = Math.min(need, max);                               // laps that actually run
+    const k = Math.min(laps, Math.floor(t / LAP));                  // laps finished
+    const running = !idle && k < laps;
+    const ended = !idle && !running && t >= laps * LAP + 0.5;
+    const outcome = need <= max ? 'done' : 'limit';
+    const calls = idle ? 0 : k + (running || outcome === 'done' ? 1 : 0);
+    let billed = 0;
+    for (let i = 0; i < calls; i++) billed += 500 + 400 * i;
+
+    A.text(ctx, 'GOAL', 40, 42, { size: F(18), weight: 700, color: LB.color('ink-3') });
+    A.text(ctx, 'Book the cheapest Friday flight to Delhi that fits my calendar', 40, 78, { size: F(24), maxW: 920 });
+
+    // the ring and its four stations
+    ctx.save();
+    ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2);
+    ctx.lineWidth = 5; ctx.strokeStyle = LB.color('rule'); ctx.setLineDash([4, 12]); ctx.stroke();
+    ctx.restore();
+    const frac = running ? (t / LAP) % 1 : 0, at = Math.floor(frac * 4);
+    NODES.forEach(([name, fill], i) => {
+      const a = -Math.PI / 2 + (i * Math.PI) / 2, x = CX + Math.cos(a) * R, y = CY + Math.sin(a) * R;
+      const on = running && at === i;
+      const w = 210, h = 62;
+      SC.card(ctx, x - w / 2, y - h / 2, w, h, { fill: LB.color(fill), r: 16, lift: on ? 9 : 4, lw: on ? 4 : 2.5 });
+      A.text(ctx, name, x, y, { size: F(19), weight: 700, align: 'center', maxW: w - 20 });
+      A.badge(ctx, x - w / 2 + 4, y - h / 2 + 4, i + 1);
+    });
+    if (running) {
+      const a = -Math.PI / 2 + frac * Math.PI * 2;
+      ctx.beginPath(); ctx.arc(CX + Math.cos(a) * R, CY + Math.sin(a) * R, 13, 0, Math.PI * 2);
+      ctx.fillStyle = LB.color('accent'); ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = LB.color('ink'); ctx.stroke();
+      S.sfx('tick', { gap: LAP / 4, vol: 0.4 });
+    }
+    A.text(ctx, idle ? 'ready' : running ? 'step ' + (k + 1) : outcome === 'done' ? 'done' : 'stopped', CX, CY, { size: F(30), weight: 700, align: 'center', color: LB.color(idle || running ? 'ink' : outcome === 'done' ? 'good' : 'bad') });
+
+    // the log
+    A.text(ctx, 'LOG: ONE ROW PER LAP', 620, 140, { size: F(18), weight: 700, color: LB.color('ink-3'), maxW: 350 });
+    const first = Math.max(0, k - 7);
+    for (let i = first; i < k; i++) {
+      const [tool, ok] = lapAt(mode, i), y = 182 + (i - first) * 50;
+      SC.card(ctx, 620, y - 20, 350, 42, { fill: LB.color(ok ? 's-green' : 's-rose'), r: 10, lift: 3, lw: 2 });
+      A.text(ctx, `${i + 1}  ${tool}`, 634, y + 1, { size: F(18), maxW: 240 });
+      A.text(ctx, ok ? 'ok' : 'failed', 956, y + 1, { size: F(17), align: 'right', color: LB.color(ok ? 'good' : 'bad'), weight: 700 });
+    }
+    const yEnd = 182 + Math.min(k, 8) * 50 + 14;
+    SC.pill(ctx, 795, Math.min(650, yEnd), 'no tool call: final answer', { kind: 'good', size: F(18), icon: 'check', alpha: S.pop('done', ended && outcome === 'done') });
+    SC.pill(ctx, 795, Math.min(650, yEnd), `step limit of ${max} reached`, { kind: 'bad', size: F(18), icon: 'warn', alpha: S.pop('limit', ended && outcome === 'limit') });
+    SC.pill(ctx, 795, 110, 'nothing stops it', { kind: 'bad', size: F(18), icon: 'warn', alpha: S.pop('runaway', max > 100 && k >= 5) });
+    S.when('fin', ended && outcome === 'done', 'ding');
+    S.when('lim', ended && outcome === 'limit', 'bad');
+    const lastLap = k > 0 ? lapAt(mode, k - 1) : null;
+    S.when('lapped', lastLap && t - k * LAP < 0.3, lastLap && lastLap[1] ? 'click' : 'warn');
+
+    S.metric('step', idle ? '0' : String(Math.min(k + 1, Math.max(1, calls))));
+    S.metric('tool', lastLap ? lastLap[0] : '—', lastLap && !lastLap[1] ? 'bad' : '');
+    S.metric('ctx', A.num(billed) + ' tok', billed > 12000 ? 'bad' : billed > 5000 ? 'warn' : '');
+    S.metric('status', idle ? 'Ready' : running ? 'Running' : outcome === 'done' ? 'Finished' : 'Stopped by limit', idle || running ? '' : outcome === 'done' ? 'good' : 'bad');
+  }
+
+  function controls(box, S) {
+    const v = S.vars;
+    reset(S);
+    LB.seg(box, { label: 'Booking tool', options: [['ok', 'Works'], ['flaky', 'Fails twice'], ['down', 'Always fails']], value: v.mode, onchange: (x) => { v.mode = x; reset(S); } });
+    LB.slider(box, { id: 'lp-max', label: 'Step limit', min: 1, max: 12, step: 1, value: v.max, oninput: (x) => { v.max = x; reset(S); } });
+    LB.btn(box, 'Run again', () => reset(S), 'primary');
+  }
+
+  LB.lesson({
+    id: 'loop', module: 2, title: 'The agent loop',
+    blurb: 'An agent is tool calling in a loop. Here is the whole machine, and the two ways it stops.',
+    minutes: 5, level: 'Beginner',
+    learn: ['An agent is a model calling tools in a loop', 'The loop ends when the model answers without a tool call', 'A step limit stops a loop that will never finish', 'Each lap resends a longer context, so laps get dearer'],
+    metrics: [{ k: 'step', label: 'Step' }, { k: 'tool', label: 'Last tool' }, { k: 'ctx', label: 'Input billed' }, { k: 'status', label: 'Status' }],
+    steps: [
+      { label: 'Goal', tag: 'setup', title: 'A goal that needs several actions', text: ['One tool call cannot do this. It needs a search, a calendar check and a booking, in an order nobody wrote down.'] },
+      { label: 'Loop', tag: 'watch', title: 'Decide, call, run, read. Repeat.', text: ['The model picks a tool. Your code runs it. The result joins the context. The model decides again.', 'The model chooses each next step itself.'],
+        callout: { kind: 'key', text: 'That is all an agent is: a model using tools in a loop.' }, learn: 0 },
+      { label: 'Stop', tag: 'key', title: 'It stops when no tool is requested', text: ['When the model has what it needs, it replies with plain text instead of a tool call.', 'Your loop sees that and exits.'], learn: 1 },
+      { label: 'Runaway', tag: 'problem', title: 'A failing tool, and no limit', text: ['The booking tool is down. The model keeps trying.', 'Every lap costs money, and nothing ends it.'], learn: 3 },
+      { label: 'Limit', tag: 'fix', title: 'Add a step limit', text: ['Count the laps and stop at a maximum.', 'Then report what happened instead of spinning.'],
+        callout: { kind: 'warn', text: 'Every production agent has a step limit and a cost limit.' }, learn: 2 },
+      { label: 'Try it', tag: 'try', title: 'Your turn', text: ['Break the booking tool and find the smallest step limit that still finishes the job.', 'Then set it to "Always fails".'], try: true },
+      { label: 'Recap', tag: 'recap', title: 'The agent loop', text: ['<b>Loop:</b> model decides, code runs the tool, result goes back.', '<b>Normal stop:</b> a reply with no tool call.', '<b>Safety stop:</b> step and cost limits.', '<b>Cost:</b> every lap resends the growing context.'],
+        callout: { kind: 'formula', text: 'while steps &lt; limit: reply = model(messages); if no tool call: stop; messages += run(tool)' } },
+    ],
+    scene: { init, enter: reset, draw, controls },
+  });
+})();
+
+</script>
+<script>/* ---- js/player.js ---- */
+/* Lesson player.
+   A lesson file calls LB.lesson({...}) with:
+     id, module (number), order, title, blurb, minutes, level, learn: [..],
+     metrics: [{k, label}],
+     steps: [{label, tag, title, text: [..], callout: {kind, title, text}, changes: [[kind, text]],
+              metrics: {k: value | [value, kind]}, learn: index | [indexes], try: true}],
+     scene: { init(S), enter(S, i, prev), draw(ctx, S), controls(box, S), pointer(type, x, y, S) }
+   The scene draws in world units (S.W x S.H = 1000 x 700). S.step is the current step (0-based), S.t the seconds
+   since the step began, S.ease(key, target, rate) smooths any number between steps, S.pop(key, on) gives a 0..1
+   appear value, S.at(t0, dur) a 0..1 progress inside the step, S.metric(k, value, kind) sets a live status chip,
+   S.fs(size) enlarges text on small screens, S.vars is free scene state. */
+(function () {
+  'use strict';
+  const { h } = LB;
+  const W = 1000, H = 700;
+  const lessons = LB.lessons || (LB.lessons = []);
+  LB.lesson = (def) => lessons.push(def);
+  const MODULES = () => LB.COURSE || [];
+  const TAGS = { setup: 'Setup', watch: 'Watch', problem: 'Problem', key: 'Key step', fix: 'Fix', life: 'Real life', try: 'Your turn', recap: 'Recap' };
+  const ICON = {
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    replay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    chev: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/></svg>',
+    life: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>',
+    soundOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+    soundOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+    formula: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h6M7 5v6M14 7h6M14 17h6M5 15l4 4M9 15l-4 4"/></svg>',
+  };
+  const CALLOUT_TITLE = { key: 'Key idea', warn: 'Watch out', life: 'In real life', formula: 'Formula' };
+  const $ = (id) => document.getElementById(id);
+
+  let L = null, idx = 0, S = null, paused = false, lastNow = 0;
+  let ctx = null, dpr = 1, cw = 0, ch = 0, bg = null, bgKey = '';
+  let progress = { done: {} };
+  // the book: which day this page is, and its neighbours (set in course.js)
+  const BOOK = LB.BOOK || { day: 1, key: 'la-d1', days: [] };
+  const dayUrl = (n) => (/\/dist\//.test(location.pathname) ? `../../day${n}/dist/live-agents-day${n}.html` : `../day${n}/index.html`);
+  const dayInfo = (n) => BOOK.days.find((d) => d[0] === n);
+  function buildDays() {
+    const box = $('days');
+    if (!box || BOOK.days.length < 2) return;
+    box.innerHTML = '';
+    BOOK.days.forEach(([n, title]) => {
+      const cur = n === BOOK.day;
+      box.append(h(cur ? 'span' : 'a', { class: 'day' + (cur ? ' cur' : ''), href: cur ? null : dayUrl(n), title: `Day ${n}: ${title}` },
+        h('b', { text: 'Day ' + n }), h('i', { text: title })));
+    });
+  }
+  const metricEls = {};
+  let shownMetrics = {};
+
+  /* ---------- storage (optional convenience) ---------- */
+  function loadProgress() {
+    try { const p = JSON.parse(localStorage.getItem(BOOK.key) || 'null'); if (p && p.done) progress = p; } catch (_) {}
+  }
+  function saveProgress() {
+    try { localStorage.setItem(BOOK.key, JSON.stringify(progress)); } catch (_) {}
+  }
+
+  /* ---------- scene state ---------- */
+  function makeS(lesson) {
+    const eased = new Map();
+    const s = {
+      W, H, step: 0, t: 0, time: 0, dt: 0, snap: false, vars: {}, lesson, sc: 1, mv: {},
+      ease(key, target, rate = 5) {
+        let v = eased.get(key);
+        if (v === undefined || s.snap) { eased.set(key, target); return target; }
+        v += (target - v) * (1 - Math.exp(-rate * s.dt));
+        if (Math.abs(target - v) < 1e-4 * (1 + Math.abs(target))) v = target;
+        eased.set(key, v);
+        return v;
+      },
+      /** linear approach at `speed` units per second (good for temperatures and counters) */
+      approach(key, target, speed) {
+        let v = eased.get(key);
+        if (v === undefined || s.snap) { eased.set(key, target); return target; }
+        const d = target - v, m = speed * s.dt;
+        v = Math.abs(d) <= m ? target : v + Math.sign(d) * m;
+        eased.set(key, v);
+        return v;
+      },
+      pop(key, on, rate = 7) {
+        const was = s.popOn.get(key);
+        s.popOn.set(key, !!on);
+        // at most six automatic pops per step, so a step that reveals many labels never turns into a rattle
+        if (on && was === false && !s.snap && !paused && !s.popPlayed.has(key) && s.popPlayed.size < 6) {
+          s.popPlayed.add(key);
+          LB.audio.play('pop', { gap: 0.09, vol: 0.8 });
+        }
+        return s.ease('pop:' + key, on ? 1 : 0, rate);
+      },
+      at(t0, dur) { return LB.clamp((s.t - t0) / (dur || 1), 0, 1); },
+      metric(k, v, kind) { s.mv[k] = [v, kind]; },
+      /* sound: one-shots are skipped while snapping or paused; ambients fade out when not called */
+      sfx(name, o) { if (!s.snap && !paused) LB.audio.play(name, o); },
+      cue(key, t0, name, o) {
+        if (s.snap || paused || s.cues.has(key) || s.t < t0) return;
+        s.cues.add(key);
+        if (s.t - t0 < 0.6) LB.audio.play(name, o);
+      },
+      when(key, cond, name, o) {
+        const was = s.edges.get(key);
+        s.edges.set(key, !!cond);
+        if (cond && was === false && !s.snap && !paused) LB.audio.play(name, o);
+      },
+      ambient(name, level = 1) { if (!s.snap && !paused && level > 0) LB.audio.ambient(name, level); },
+      cues: new Set(), edges: new Map(), popOn: new Map(), popPlayed: new Set(),
+      fs(size) { return size * LB.clamp(0.62 / s.sc, 1, 1.45); },
+      get isTry() { return !!(lesson.steps[s.step] && lesson.steps[s.step].try); },
+    };
+    return s;
+  }
+
+  /* ---------- shell ---------- */
+  function buildCourse() {
+    buildDays();
+    const list = $('course-list');
+    list.innerHTML = '';
+    const byId = Object.fromEntries(lessons.map((l) => [l.id, l]));
+    let total = 0;
+    MODULES().forEach((m) => {
+      const ls = m.lessons.map((id) => byId[id]).filter(Boolean);
+      if (!ls.length) return;
+      total += ls.length;
+      const wrap = h('div', { class: 'mod', 'data-group': m.group, 'data-mod': m.n });
+      const done = ls.filter((l) => progress.done[l.id]).length;
+      const btn = h('button', { type: 'button', class: 'mod-btn', 'aria-expanded': 'false' },
+        h('span', { class: 'chev', html: ICON.chev }), h('span', { class: 'sq' }), h('span', { class: 'nm', text: `${m.n}. ${m.title}` }), h('span', { class: 'ct', text: `${done}/${ls.length}` }));
+      btn.addEventListener('click', () => { wrap.classList.toggle('open'); btn.setAttribute('aria-expanded', String(wrap.classList.contains('open'))); });
+      const ul = h('ul', { class: 'mod-lessons' });
+      ls.forEach((l) => {
+        ul.append(h('li', { class: progress.done[l.id] ? 'done' : '' },
+          h('a', { href: `#${l.id}-1`, 'data-id': l.id }, h('span', { class: 'tick' }), h('span', { text: l.title }))));
+      });
+      wrap.append(btn, ul);
+      list.append(wrap);
+    });
+    const doneAll = lessons.filter((l) => progress.done[l.id]).length;
+    $('prog-n').textContent = `${doneAll} / ${total}`;
+    $('prog-bar').style.width = total ? (100 * doneAll) / total + '%' : '0';
+    $('lesson-count').textContent = `${total} lessons`;
+    markCourse();
+  }
+  function markCourse() {
+    document.querySelectorAll('.mod-lessons a').forEach((a) => {
+      const on = L && a.dataset.id === L.id;
+      a.setAttribute('aria-current', on ? 'page' : 'false');
+      if (on) {
+        const mod = a.closest('.mod');
+        if (!mod.classList.contains('open')) { mod.classList.add('open'); mod.querySelector('.mod-btn').setAttribute('aria-expanded', 'true'); }
+      }
+    });
+  }
+
+  function ordered() {
+    const order = [];
+    MODULES().forEach((m) => m.lessons.forEach((id) => { const l = lessons.find((x) => x.id === id); if (l) order.push(l); }));
+    lessons.forEach((l) => { if (!order.includes(l)) order.push(l); });
+    return order;
+  }
+
+  function buildLessonUI() {
+    const mod = MODULES().find((m) => m.lessons.includes(L.id)) || { n: '', title: '', group: 'matter', lessons: [L.id] };
+    document.getElementById('app').setAttribute('data-group', mod.group);
+    const inMod = mod.lessons.filter((id) => lessons.some((l) => l.id === id));
+    const pos = inMod.indexOf(L.id) + 1;
+    $('lesson-head').innerHTML = '';
+    $('lesson-head').append(
+      h('div', { class: 'crumbs', html: `<b>${mod.n}. ${mod.title}</b> / Lesson ${pos} of ${inMod.length}` }),
+      h('div', { class: 'head-row' },
+        h('h1', { text: L.title }),
+        h('div', { class: 'meta' },
+          h('span', { class: 'chip t', text: `${L.minutes || 5} min` }),
+          h('span', { class: 'chip l', text: L.level || 'Beginner' }),
+          h('span', { class: 'chip s', text: `${L.steps.length} steps` }))),
+      h('p', { class: 'blurb', html: L.blurb || '' }));
+    // metrics
+    const mbox = $('metrics');
+    mbox.innerHTML = '';
+    for (const k in metricEls) delete metricEls[k];
+    shownMetrics = {};
+    (L.metrics || []).forEach((m) => {
+      const v = h('span', { class: 'v', text: '—' });
+      const el = h('div', { class: 'metric' }, h('span', { class: 'k', html: m.label }), v);
+      metricEls[m.k] = { el, v };
+      mbox.append(el);
+    });
+    // timeline
+    const tl = $('tl');
+    tl.innerHTML = '';
+    L.steps.forEach((st, i) => {
+      const b = h('button', { type: 'button', class: 'tl-step', 'aria-label': `Step ${i + 1}: ${st.label}` },
+        h('span', { class: 'tl-dot', text: String(i + 1) }), h('span', { class: 'tl-name', text: st.label }));
+      b.addEventListener('click', () => go(L, i));
+      tl.append(b);
+    });
+    // learn list
+    const ul = $('learn');
+    ul.innerHTML = '';
+    (L.learn || []).forEach((t) => ul.append(h('li', null, h('span', { html: t }))));
+    // try box
+    const tb = $('try');
+    tb.innerHTML = '';
+    tb.hidden = true;
+    S.controlsBuilt = false;
+    document.title = `${L.title} · Live Agents`;
+    markCourse();
+  }
+
+  function renderStep() {
+    const st = L.steps[idx];
+    const card = $('step-card');
+    card.innerHTML = '';
+    const tagKey = st.tag || 'watch';
+    card.append(h('div', { class: 'step-top' },
+      h('span', { class: 'step-n', text: `STEP ${idx + 1} / ${L.steps.length}` }),
+      h('span', { class: 'tag ' + tagKey, text: TAGS[tagKey] || tagKey })));
+    card.append(h('h2', { html: st.title }));
+    const tx = h('div', { class: 'step-text' });
+    (st.text || []).forEach((p) => tx.append(h('p', { html: p })));
+    card.append(tx);
+    if (st.callout) {
+      const k = st.callout.kind || 'key';
+      card.append(h('div', { class: 'callout ' + k },
+        h('span', { class: 'ic', html: ICON[k] || ICON.key }),
+        h('span', { class: 'ct', text: st.callout.title || CALLOUT_TITLE[k] || '' }),
+        h('span', { class: 'cx', html: st.callout.text })));
+    }
+    if (st.changes && st.changes.length) {
+      card.append(h('div', { class: 'changes' }, h('h4', { text: 'What changes' }),
+        h('ul', null, st.changes.map(([kind, text]) => h('li', { class: kind }, h('span', { html: text }))))));
+    }
+    const nav = navButtons();
+    // Back and Next sit under the scene, at the end of the reading path
+    const fn = $('flow-nav');
+    fn.innerHTML = '';
+    fn.append(nav.back, h('div', { class: 'keys', html: '<kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause' }), nav.next);
+    const m = navButtons();
+    const mnav = $('mnav');
+    mnav.innerHTML = '';
+    mnav.append(m.back, m.next);
+    $('tl-pos').textContent = `Step ${idx + 1} of ${L.steps.length}`;
+    document.querySelectorAll('.tl-step').forEach((b, i) => {
+      b.classList.toggle('past', i < idx);
+      b.classList.toggle('cur', i === idx);
+      b.setAttribute('aria-current', i === idx ? 'step' : 'false');
+    });
+    const cur = document.querySelector('.tl-step.cur');
+    if (cur && cur.scrollIntoView) {
+      const tr = $('tl');
+      tr.scrollLeft = Math.max(0, cur.offsetLeft - tr.clientWidth / 2 + cur.clientWidth / 2);
+    }
+    // learn ticks
+    const on = new Set();
+    for (let j = 0; j <= idx; j++) {
+      const lv = L.steps[j].learn;
+      if (lv != null) [].concat(lv).forEach((x) => on.add(x));
+    }
+    if (idx === L.steps.length - 1) (L.learn || []).forEach((_, i) => on.add(i));
+    document.querySelectorAll('#learn li').forEach((li, i) => li.classList.toggle('on', on.has(i)));
+    // try box
+    const tb = $('try');
+    if (st.try) {
+      if (!S.controlsBuilt && L.scene.controls) {
+        tb.append(h('span', { class: 'try-label', text: 'Your turn' }));
+        L.scene.controls(tb, S);
+        S.controlsBuilt = true;
+      }
+      tb.hidden = !S.controlsBuilt;
+    } else tb.hidden = true;
+    $('cv').setAttribute('aria-label', `${L.title}, step ${idx + 1}: ${st.title.replace(/<[^>]+>/g, '')}`);
+  }
+
+  function navButtons() {
+    const order = ordered();
+    const li = order.indexOf(L);
+    const back = h('button', { type: 'button', class: 'btn back', html: `${ICON.back}<span>Back</span>` });
+    const atStart = idx === 0 && li === 0;
+    const pd = dayInfo(BOOK.day - 1), nd = dayInfo(BOOK.day + 1);
+    if (atStart && pd) {
+      back.innerHTML = `${ICON.back}<span>Day ${pd[0]}</span>`;
+      back.title = `Day ${pd[0]}: ${pd[1]}`;
+      back.addEventListener('click', () => { location.href = dayUrl(pd[0]); });
+    } else {
+      if (atStart) back.disabled = true;
+      back.addEventListener('click', prev);
+    }
+    let label;
+    if (idx < L.steps.length - 1) label = `Next: ${L.steps[idx + 1].label}`;
+    else if (li < order.length - 1) label = `Next lesson: ${order[li + 1].title}`;
+    else label = nd ? `Next: Day ${nd[0]} · ${nd[1]}` : 'All days complete';
+    const next = h('button', { type: 'button', class: 'btn next', html: `<span>${label}</span>${ICON.next}` });
+    const atEnd = idx === L.steps.length - 1 && li === order.length - 1;
+    if (atEnd && nd) next.addEventListener('click', () => { location.href = dayUrl(nd[0]); });
+    else {
+      if (atEnd) next.disabled = true;
+      next.addEventListener('click', nextStep);
+    }
+    return { back, next };
+  }
+
+  /* ---------- metrics ---------- */
+  function computeMetrics() {
+    const vals = {};
+    for (let j = 0; j <= idx; j++) {
+      const m = L.steps[j].metrics;
+      if (m) for (const k in m) vals[k] = Array.isArray(m[k]) ? m[k] : [m[k], ''];
+    }
+    for (const k in S.mv) vals[k] = S.mv[k];
+    return vals;
+  }
+  function updateMetrics() {
+    const vals = computeMetrics();
+    for (const k in metricEls) {
+      const [v, kind] = vals[k] || ['—', ''];
+      const key = v + '|' + (kind || '');
+      if (shownMetrics[k] === key) continue;
+      const first = shownMetrics[k] === undefined;
+      const oldKind = first ? null : shownMetrics[k].split('|')[1];
+      shownMetrics[k] = key;
+      if (!first && (kind || '') !== oldKind && kind && performance.now() - navAt > 400) {
+        LB.audio.play(kind === 'good' ? 'good' : kind === 'bad' ? 'bad' : 'warn', { gap: 0.35 });
+      }
+      const m = metricEls[k];
+      m.v.innerHTML = v;
+      m.el.className = 'metric' + (kind ? ' ' + kind : '');
+      if (!first) { void m.el.offsetWidth; m.el.classList.add('flash'); }
+    }
+  }
+
+  /* ---------- navigation ---------- */
+  let navAt = 0;
+  function go(lesson, i, opts = {}) {
+    i = LB.clamp(i, 0, lesson.steps.length - 1);
+    const newLesson = lesson !== L;
+    let prevIdx = idx;
+    if (L && !opts.silent) {
+      const st = lesson.steps[i];
+      const sound = newLesson ? 'whoosh' : st.try ? 'chime' : i < idx ? 'back' : 'tick';
+      LB.audio.play(sound, { gap: 0.06 });
+    }
+    navAt = performance.now();
+    if (newLesson) {
+      L = lesson;
+      S = makeS(L);
+      buildLessonUI();
+      if (L.scene.init) L.scene.init(S);
+      prevIdx = i > 0 ? i - 1 : -1;
+      if (i > 0) { S.step = i - 1; snapFrame(); }
+    } else if (i !== idx + 1) {
+      // a jump or a step back: start from the state just before step i, then play step i itself
+      const from = Math.max(0, i - 1);
+      S.step = from;
+      if (L.scene.enter) L.scene.enter(S, from, idx);
+      snapFrame();
+      prevIdx = from === i ? -1 : from;
+    }
+    idx = i;
+    S.step = i;
+    S.t = 0;
+    S.mv = {};
+    S.cues.clear();
+    S.popPlayed.clear();
+    if (L.scene.enter) L.scene.enter(S, i, prevIdx);
+    renderStep();
+    if (i === L.steps.length - 1 && !progress.done[L.id]) {
+      progress.done[L.id] = true;
+      saveProgress();
+      buildCourse();
+      LB.audio.play('success', { delay: 0.15 });
+    }
+    const hash = `#${L.id}-${i + 1}`;
+    if (location.hash !== hash && !opts.fromHash) {
+      try { history.replaceState(null, '', hash); } catch (_) { location.hash = hash; }
+    }
+    updateMetrics();
+    closeMenu();
+  }
+  function snapFrame() {
+    S.snap = true;
+    S.dt = 0;
+    drawFrame();
+    S.snap = false;
+  }
+  function nextStep() {
+    if (idx < L.steps.length - 1) return go(L, idx + 1);
+    const order = ordered(), li = order.indexOf(L);
+    if (li < order.length - 1) go(order[li + 1], 0);
+  }
+  function prev() {
+    if (idx > 0) return go(L, idx - 1);
+    const order = ordered(), li = order.indexOf(L);
+    if (li > 0) go(order[li - 1], order[li - 1].steps.length - 1);
+  }
+  function replay() {
+    if (idx > 0) {
+      const keep = idx;
+      S.step = idx - 1;
+      if (L.scene.enter) L.scene.enter(S, idx - 1, idx);
+      snapFrame();
+      idx = keep;
+    }
+    S.step = idx;
+    S.t = 0;
+    S.mv = {};
+    S.cues.clear();
+    S.popPlayed.clear();
+    if (L.scene.enter) L.scene.enter(S, idx, idx - 1);
+    LB.audio.play('back', { gap: 0.06 });
+    setPaused(false);
+  }
+  function setPaused(p) {
+    if (p !== paused && S) LB.audio.play('click');
+    paused = p;
+    $('pause').innerHTML = p ? `${ICON.play}<span>Play</span>` : `${ICON.pause}<span>Pause</span>`;
+    $('pause').setAttribute('aria-pressed', String(p));
+  }
+  function route() {
+    const m = (location.hash || '').match(/^#([a-z0-9-]+?)-(\d+)$/i);
+    const order = ordered();
+    if (!order.length) return;
+    let lesson = order[0], i = 0;
+    if (m) {
+      const l = lessons.find((x) => x.id === m[1]);
+      if (l) { lesson = l; i = parseInt(m[2], 10) - 1; }
+    }
+    if (lesson === L && i === idx) return;
+    go(lesson, i, { fromHash: true, silent: !L });
+  }
+  function openMenu() { $('app').classList.add('menu-open'); }
+  function closeMenu() { $('app').classList.remove('menu-open'); }
+
+  /* ---------- drawing ---------- */
+  function fit() {
+    const st = $('stage');
+    const w = st.clientWidth, hh = st.clientHeight;
+    const d = Math.min(2, window.devicePixelRatio || 1);
+    if (w === cw && hh === ch && d === dpr) return;
+    cw = w; ch = hh; dpr = d;
+    const cv = $('cv');
+    cv.width = Math.max(1, Math.round(w * d));
+    cv.height = Math.max(1, Math.round(hh * d));
+  }
+  function background() {
+    const key = `${cw}x${ch}x${dpr}x${LB.isDark()}`;
+    if (bg && bgKey === key) return bg;
+    bgKey = key;
+    bg = document.createElement('canvas');
+    bg.width = Math.max(1, Math.round(cw * dpr));
+    bg.height = Math.max(1, Math.round(ch * dpr));
+    const g = bg.getContext('2d');
+    g.scale(dpr, dpr);
+    g.fillStyle = LB.color('stage');
+    g.fillRect(0, 0, cw, ch);
+    g.fillStyle = LB.color('dot');
+    for (let y = 12; y < ch; y += 22) for (let x = 12; x < cw; x += 22) g.fillRect(x, y, 2, 2);
+    return bg;
+  }
+  function drawFrame() {
+    if (!L || !ctx) return;
+    fit();
+    if (!cw || !ch) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(background(), 0, 0);
+    const sc = Math.min(cw / W, ch / H);
+    const ox = (cw - W * sc) / 2, oy = (ch - H * sc) / 2;
+    S.sc = sc; S.ox = ox; S.oy = oy;
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+    try {
+      L.scene.draw(ctx, S);
+    } catch (e) {
+      if (!S.err) { S.err = true; console.error('[lesson]', L.id, e); }
+    }
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0;
+    lastNow = now;
+    if (LB.audio) LB.audio.frame(dt);
+    if (!S || document.hidden) return;
+    S.dt = paused ? 0 : dt;
+    if (!paused) { S.t += dt; S.time += dt; }
+    drawFrame();
+    updateMetrics();
+  }
+
+  /* ---------- input ---------- */
+  function worldPoint(e) {
+    const r = $('cv').getBoundingClientRect();
+    return [(e.clientX - r.left - S.ox) / S.sc, (e.clientY - r.top - S.oy) / S.sc];
+  }
+  function bindPointer() {
+    const cv = $('cv');
+    let down = false;
+    cv.addEventListener('pointerdown', (e) => {
+      if (!S || !L.scene.pointer) return;
+      const [x, y] = worldPoint(e);
+      if (L.scene.pointer('down', x, y, S) === false) return;
+      down = true;
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!S || !L.scene.pointer) return;
+      const [x, y] = worldPoint(e);
+      const r = L.scene.pointer(down ? 'drag' : 'hover', x, y, S);
+      cv.style.cursor = r === 'grab' ? 'grab' : r === 'pointer' ? 'pointer' : down ? 'grabbing' : 'default';
+    });
+    const up = (e) => {
+      if (!down) return;
+      down = false;
+      const [x, y] = worldPoint(e);
+      if (L.scene.pointer) L.scene.pointer('up', x, y, S);
+    };
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', up);
+  }
+  function bindKeys() {
+    document.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); nextStep(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+      else if (e.key === 'r' || e.key === 'R') replay();
+      else if (e.key === ' ' && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); setPaused(!paused); }
+      else if (e.key === 'Escape') closeMenu();
+    });
+  }
+  function bindSound() {
+    const b = $('sound-btn');
+    const show = () => {
+      const m = LB.audio.isMuted();
+      b.innerHTML = m ? ICON.soundOff : ICON.soundOn;
+      b.setAttribute('aria-label', m ? 'Sound is off. Turn sound on' : 'Sound is on. Turn sound off');
+      b.setAttribute('aria-pressed', String(!m));
+      b.title = m ? 'Sound off' : 'Sound on';
+    };
+    show();
+    b.addEventListener('click', () => {
+      LB.audio.setMuted(!LB.audio.isMuted());
+      show();
+      LB.audio.play('click');
+    });
+    const tb = $('try');
+    tb.addEventListener('click', (e) => { if (e.target.closest('button')) LB.audio.play('click', { gap: 0.05 }); });
+    tb.addEventListener('input', (e) => { if (e.target.type === 'range') LB.audio.play('slide', { gap: 0.05 }); });
+    $('replay').addEventListener('pointerdown', LB.audio.unlock);
+  }
+  function bindTheme() {
+    const b = $('theme-btn');
+    const label = () => {
+      const t = document.documentElement.getAttribute('data-theme');
+      b.textContent = t === 'dark' ? 'Dark' : t === 'light' ? 'Light' : 'Auto';
+      b.setAttribute('aria-label', 'Colour theme: ' + b.textContent);
+    };
+    try {
+      const saved = localStorage.getItem('lb-theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+    } catch (_) {}
+    label();
+    b.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === null ? (LB.isDark() ? 'light' : 'dark') : cur === 'light' ? 'dark' : null;
+      if (next) document.documentElement.setAttribute('data-theme', next);
+      else document.documentElement.removeAttribute('data-theme');
+      try { next ? localStorage.setItem('lb-theme', next) : localStorage.removeItem('lb-theme'); } catch (_) {}
+      label();
+    });
+    LB.onTheme(() => { bgKey = ''; shownMetrics = {}; });
+  }
+
+  function start() {
+    loadProgress();
+    ctx = $('cv').getContext('2d');
+    $('menu-btn').innerHTML = ICON.menu;
+    $('menu-btn').addEventListener('click', openMenu);
+    $('scrim').addEventListener('click', closeMenu);
+    $('replay').innerHTML = `${ICON.replay}<span>Replay</span>`;
+    $('replay').addEventListener('click', replay);
+    $('pause').addEventListener('click', () => setPaused(!paused));
+    setPaused(false);
+    bindTheme();
+    bindSound();
+    bindKeys();
+    bindPointer();
+    buildCourse();
+    window.addEventListener('hashchange', route);
+    new ResizeObserver(() => { fit(); drawFrame(); }).observe($('stage'));
+    route();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawFrame());
+    requestAnimationFrame(frame);
+    LB.player = { go: (id, i) => go(lessons.find((l) => l.id === id), i), lessons, get S() { return S; }, get L() { return L; }, get idx() { return idx; } };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else setTimeout(start, 0);
+})();
+
+</script>
+
+</body>
+</html>

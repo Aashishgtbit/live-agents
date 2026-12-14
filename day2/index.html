@@ -1,0 +1,3061 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Live Agents Day 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Agentic AI, day 2, as short interactive lessons: embeddings, chunking, RAG, hybrid search and memory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* ---- app.css ---- */
+
+:root {
+  --paper: #f3f5f9;
+  --ink: #15213a;
+  --ink-2: #48566e;
+  --ink-3: #75839a;
+  --rule: #d5dce8;
+  --panel: #ffffff;
+  --panel-2: #eef2f8;
+  --panel-3: #e2e8f2;
+  --stage: #fbfcfe;
+  --dot: rgba(21, 33, 58, 0.11);
+  --shadow: rgba(21, 33, 58, 0.16);
+  --lift: rgba(21, 33, 58, 0.85);
+
+  --accent: #1f5fd6;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(31, 95, 214, 0.12);
+  --next: #d6ecc9;
+  --next-ink: #15213a;
+  --live: #c96f00;
+  --live-soft: rgba(201, 111, 0, 0.14);
+  --good: #16824f;
+  --good-soft: #dcf1e5;
+  --bad: #c2352b;
+  --bad-soft: #fbe1de;
+  --warn: #a86400;
+  --warn-soft: #fbeccf;
+  --info: #2a5fb8;
+  --info-soft: #dde8fb;
+  --atom-edge: rgba(21, 33, 58, 0.55);
+
+  
+  --s-blue: #c9dcf7;
+  --s-green: #cfeedd;
+  --s-amber: #f8e0b4;
+  --s-rose: #f7d3da;
+  --s-lilac: #e2daf7;
+  --s-grey: #e4e8ef;
+  --s-glass: rgba(120, 160, 220, 0.12);
+  --s-water: #9cc7f2;
+
+  --g-matter: #d9e8fa;   --gm-matter: #2a73cf;
+  --g-measure: #d3efe1;  --gm-measure: #19905f;
+  --g-laws: #e5ddf8;     --gm-laws: #7354cc;
+  --g-mass: #f8dbe1;     --gm-mass: #c8405d;
+  --g-reaction: #fbe0cf; --gm-reaction: #d35d22;
+
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-text: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0c1320; --ink: #e6ecf6; --ink-2: #a8b6cb; --ink-3: #7a8ba5; --rule: #26344c;
+    --panel: #121b2b; --panel-2: #172236; --panel-3: #1f2c44; --stage: #0f1726;
+    --dot: rgba(200, 220, 255, 0.09); --shadow: rgba(0, 0, 0, 0.5); --lift: rgba(0, 0, 0, 0.9);
+    --accent: #6ea4ff; --accent-ink: #08101e; --accent-soft: rgba(110, 164, 255, 0.16);
+    --next: #2c4a2a; --next-ink: #e6f5dd;
+    --live: #ffb340; --live-soft: rgba(255, 179, 64, 0.15);
+    --good: #4fd394; --good-soft: #143426; --bad: #ff7b6f; --bad-soft: #3d1d1d;
+    --warn: #ffbf57; --warn-soft: #3a2b12; --info: #8ab6ff; --info-soft: #182a49;
+    --atom-edge: rgba(0, 0, 0, 0.6);
+    --s-blue: #22406b; --s-green: #1d4a37; --s-amber: #56401b; --s-rose: #552634; --s-lilac: #392f63; --s-grey: #2a3549;
+    --s-glass: rgba(140, 180, 255, 0.1); --s-water: #2f6cb0;
+    --g-matter: #152a45; --gm-matter: #69a8ff; --g-measure: #12362a; --gm-measure: #4cd39b;
+    --g-laws: #261f45; --gm-laws: #a993ff; --g-mass: #3e1d27; --gm-mass: #ff86a0; --g-reaction: #3e2518; --gm-reaction: #ff9a62;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0c1320; --ink: #e6ecf6; --ink-2: #a8b6cb; --ink-3: #7a8ba5; --rule: #26344c;
+  --panel: #121b2b; --panel-2: #172236; --panel-3: #1f2c44; --stage: #0f1726;
+  --dot: rgba(200, 220, 255, 0.09); --shadow: rgba(0, 0, 0, 0.5); --lift: rgba(0, 0, 0, 0.9);
+  --accent: #6ea4ff; --accent-ink: #08101e; --accent-soft: rgba(110, 164, 255, 0.16);
+  --next: #2c4a2a; --next-ink: #e6f5dd;
+  --live: #ffb340; --live-soft: rgba(255, 179, 64, 0.15);
+  --good: #4fd394; --good-soft: #143426; --bad: #ff7b6f; --bad-soft: #3d1d1d;
+  --warn: #ffbf57; --warn-soft: #3a2b12; --info: #8ab6ff; --info-soft: #182a49;
+  --atom-edge: rgba(0, 0, 0, 0.6);
+  --s-blue: #22406b; --s-green: #1d4a37; --s-amber: #56401b; --s-rose: #552634; --s-lilac: #392f63; --s-grey: #2a3549;
+  --s-glass: rgba(140, 180, 255, 0.1); --s-water: #2f6cb0;
+  --g-matter: #152a45; --gm-matter: #69a8ff; --g-measure: #12362a; --gm-measure: #4cd39b;
+  --g-laws: #261f45; --gm-laws: #a993ff; --g-mass: #3e1d27; --gm-mass: #ff86a0; --g-reaction: #3e2518; --gm-reaction: #ff9a62;
+  color-scheme: dark;
+}
+[data-group="matter"]   { --gt: var(--g-matter);   --gm: var(--gm-matter); }
+[data-group="measure"]  { --gt: var(--g-measure);  --gm: var(--gm-measure); }
+[data-group="laws"]     { --gt: var(--g-laws);     --gm: var(--gm-laws); }
+[data-group="mass"]     { --gt: var(--g-mass);     --gm: var(--gm-mass); }
+[data-group="reaction"] { --gt: var(--g-reaction); --gm: var(--gm-reaction); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 15px/1.55 var(--f-text);
+  -webkit-text-size-adjust: 100%;
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+sub, sup { font-size: 0.72em; line-height: 0; }
+.chem { white-space: nowrap; }
+b, strong { font-weight: 650; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem max(16px, env(safe-area-inset-right, 0px)) 0.6rem max(16px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--rule);
+  background: var(--panel);
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 30;
+}
+.brand { display: flex; align-items: center; gap: 0.55rem; font: 750 1.05rem var(--f-display); letter-spacing: -0.01em; white-space: nowrap; }
+.brand-mark { width: 1.7rem; height: 1.7rem; flex: none; }
+.brand small { font: 500 0.72rem var(--f-mono); color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; }
+.topbar .spacer { flex: 1; }
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.icon-btn svg { width: 1.15rem; height: 1.15rem; }
+#menu-btn { display: none; }
+.theme-btn { width: auto; padding: 0 0.7rem; font: 600 0.8rem var(--f-mono); }
+
+.main {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr) 22rem;
+  gap: 14px;
+  padding: 14px max(14px, env(safe-area-inset-right, 0px)) 14px max(14px, env(safe-area-inset-left, 0px));
+  min-height: 0;
+}
+
+
+.course { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; }
+.course-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; padding: 0.9rem 1rem 0.5rem; font: 700 0.85rem var(--f-display); }
+.course-head span { white-space: nowrap; }
+.course-head span { font: 500 0.72rem var(--f-mono); color: var(--ink-3); }
+.course-list { flex: 1; overflow-y: auto; padding: 0 0.5rem 0.6rem; }
+.mod { margin-bottom: 0.2rem; }
+.mod-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0.45rem 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  font: 600 0.88rem var(--f-display);
+}
+.mod-btn:hover { background: var(--panel-2); }
+.mod-btn .sq { width: 0.8rem; height: 0.8rem; border-radius: 3px; background: var(--gm); flex: none; }
+.mod-btn .nm { flex: 1; }
+.mod-btn .ct { font: 500 0.7rem var(--f-mono); color: var(--ink-3); }
+.mod-btn .chev { width: 0.8rem; color: var(--ink-3); transition: transform 0.15s; }
+.mod.open .mod-btn .chev { transform: rotate(90deg); }
+.mod-lessons { list-style: none; margin: 0 0 0.3rem 0.95rem; padding: 0 0 0 0.6rem; border-left: 1.5px solid var(--rule); display: none; }
+.mod.open .mod-lessons { display: block; }
+.mod-lessons a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.5rem;
+  border-radius: 7px;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+.mod-lessons a:hover { background: var(--panel-2); color: var(--ink); }
+.mod-lessons a[aria-current="page"] { background: var(--gt); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--gm); }
+.mod-lessons .tick { width: 0.95rem; height: 0.95rem; flex: none; border-radius: 50%; border: 1.5px solid var(--rule); display: grid; place-items: center; }
+.mod-lessons .done .tick { background: var(--good); border-color: var(--good); }
+.mod-lessons .done .tick::after { content: ""; width: 0.38rem; height: 0.22rem; border: solid var(--panel); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); }
+.progress { margin: 0.5rem; padding: 0.7rem 0.8rem; border-radius: 12px; background: var(--panel-2); }
+.progress .row { display: flex; justify-content: space-between; font: 600 0.72rem var(--f-mono); letter-spacing: 0.06em; color: var(--ink-2); }
+.progress .bar { margin-top: 0.45rem; height: 6px; border-radius: 99px; background: var(--panel-3); overflow: hidden; }
+.progress .bar i { display: block; height: 100%; width: 0; background: var(--good); border-radius: 99px; transition: width 0.3s; }
+
+
+.lesson { display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; }
+.lesson-head { background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; padding: 0.9rem 1.1rem 0.95rem; }
+.crumbs { font: 500 0.74rem var(--f-mono); color: var(--ink-3); letter-spacing: 0.03em; }
+.crumbs b { color: var(--gm); font-weight: 600; }
+.head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin-top: 0.15rem; }
+.lesson-head h1 { flex: 1 1 auto; margin: 0; font: 780 clamp(1.35rem, 2.3vw, 1.85rem)/1.12 var(--f-display); letter-spacing: -0.02em; text-wrap: balance; }
+.meta { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.18rem 0.6rem; border-radius: 99px; border: 1.5px solid var(--rule); font: 600 0.72rem var(--f-mono); background: var(--panel-2); color: var(--ink-2); white-space: nowrap; }
+.chip.t { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 35%, transparent); color: var(--warn); }
+.chip.l { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 35%, transparent); color: var(--good); }
+.chip.s { background: var(--info-soft); border-color: color-mix(in srgb, var(--info) 35%, transparent); color: var(--info); }
+.blurb { margin: 0.35rem 0 0; color: var(--ink-2); font-size: 0.95rem; }
+
+.stage-card { flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; overflow: hidden; }
+.stage-top { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; padding: 10px 10px 0; }
+.metrics { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; }
+.metric { min-width: 7.5rem; padding: 0.38rem 0.65rem 0.42rem; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--panel); transition: background 0.3s, border-color 0.3s; }
+.metric .k { display: block; font: 600 0.62rem var(--f-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.metric .v { display: block; font: 600 0.92rem/1.3 var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.metric.good { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 40%, transparent); }
+.metric.good .v { color: var(--good); }
+.metric.bad { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.metric.bad .v { color: var(--bad); }
+.metric.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.metric.warn .v { color: var(--warn); }
+.metric.flash { animation: m-flash 0.7s ease-out; }
+@keyframes m-flash { from { box-shadow: 0 0 0 4px var(--live-soft); } to { box-shadow: 0 0 0 0 transparent; } }
+.tools { display: flex; gap: 6px; align-items: flex-start; }
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.1rem;
+  padding: 0 0.7rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 9px;
+  background: var(--panel);
+  font: 600 0.78rem var(--f-mono);
+  cursor: pointer;
+}
+.tool svg { width: 0.95rem; height: 0.95rem; }
+.tool:hover { background: var(--panel-2); }
+
+.stage { position: relative; flex: 1; min-height: 260px; margin: 10px; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--stage); overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.stage.grab canvas { touch-action: none; }
+.try-box {
+  margin: 0 10px 10px;
+  padding: 0.7rem 0.8rem;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 50%, var(--rule));
+  border-radius: 12px;
+  background: var(--accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+}
+.try-box .try-label { font: 700 0.7rem var(--f-mono); letter-spacing: 0.1em; color: var(--accent); text-transform: uppercase; }
+
+.timeline { padding: 0.6rem 0.9rem 0.8rem; border-top: 1.5px solid var(--rule); }
+.tl-head { display: flex; justify-content: space-between; font: 700 0.68rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 0.45rem; }
+.tl-head span { font-weight: 500; color: var(--ink-3); text-transform: none; letter-spacing: 0.02em; }
+.tl-track { display: flex; overflow-x: auto; scrollbar-width: none; }
+.tl-track::-webkit-scrollbar { display: none; }
+.tl-step {
+  position: relative;
+  flex: 1 0 4.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.tl-step::before { content: ""; position: absolute; top: 0.85rem; left: -50%; right: 50%; height: 1.5px; background: var(--rule); z-index: 0; }
+.tl-step:first-child::before { display: none; }
+.tl-step.past::before, .tl-step.cur::before { background: var(--gm, var(--accent)); }
+.tl-dot { position: relative; z-index: 1; width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--rule); background: var(--panel); font: 600 0.72rem var(--f-mono); color: var(--ink-2); }
+.tl-step.past .tl-dot { background: var(--gt, var(--panel-2)); border-color: var(--gm); color: var(--ink); }
+.tl-step.cur .tl-dot { background: var(--next); border: 2px solid var(--ink); color: var(--next-ink); box-shadow: 0 2px 0 var(--lift); }
+.tl-name { font: 500 0.66rem/1.2 var(--f-mono); color: var(--ink-3); text-align: center; max-width: 5.2rem; }
+.tl-step.cur .tl-name { color: var(--ink); font-weight: 600; }
+
+
+.panel { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+.step-card { display: flex; flex-direction: column; background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; padding: 1rem 1.1rem 0.9rem; }
+.step-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.step-n { font: 600 0.75rem var(--f-mono); letter-spacing: 0.08em; color: var(--ink-2); }
+.tag { font: 700 0.66rem var(--f-mono); letter-spacing: 0.09em; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 99px; border: 1.5px solid currentColor; }
+.tag.setup { color: var(--warn); background: var(--warn-soft); }
+.tag.watch { color: var(--info); background: var(--info-soft); }
+.tag.problem { color: var(--bad); background: var(--bad-soft); }
+.tag.key { color: var(--accent); background: var(--accent-soft); }
+.tag.fix { color: var(--good); background: var(--good-soft); }
+.tag.life { color: var(--gm-laws); background: var(--g-laws); }
+.tag.try { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.tag.recap { color: var(--ink-2); background: var(--panel-2); }
+.step-card h2 { margin: 0.55rem 0 0.5rem; font: 760 1.28rem/1.2 var(--f-display); letter-spacing: -0.015em; text-wrap: balance; }
+.step-text p { margin: 0 0 0.6rem; color: var(--ink-2); font-size: 0.95rem; line-height: 1.58; }
+.step-text p b { color: var(--ink); }
+.callout { margin: 0.25rem 0 0.7rem; padding: 0.6rem 0.75rem; border-radius: 10px; border: 1.5px solid; display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.6rem; align-items: start; }
+.callout .ic { grid-row: span 2; width: 1.6rem; height: 1.6rem; border-radius: 7px; display: grid; place-items: center; border: 1.5px solid currentColor; }
+.callout .ic svg { width: 0.95rem; height: 0.95rem; }
+.callout .ct { font: 700 0.64rem var(--f-mono); letter-spacing: 0.09em; text-transform: uppercase; }
+.callout .cx { font-size: 0.9rem; line-height: 1.5; color: var(--ink); }
+.callout.key { background: var(--g-laws); border-color: color-mix(in srgb, var(--gm-laws) 40%, transparent); color: var(--gm-laws); }
+.callout.warn { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 35%, transparent); color: var(--bad); }
+.callout.life { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 35%, transparent); color: var(--good); }
+.callout.formula { background: var(--info-soft); border-color: color-mix(in srgb, var(--info) 35%, transparent); color: var(--info); }
+.callout.formula .cx { font: 600 0.95rem/1.5 var(--f-mono); }
+.changes h4 { margin: 0.2rem 0 0.35rem; font: 700 0.66rem var(--f-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); }
+.changes ul { list-style: none; margin: 0 0 0.6rem; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.changes li { display: grid; grid-template-columns: 1rem 1fr; gap: 0.45rem; font-size: 0.88rem; line-height: 1.4; color: var(--ink-2); }
+.changes li::before { content: ""; width: 0.7rem; height: 0.7rem; margin-top: 0.22rem; border-radius: 3px; background: var(--ink-3); }
+.changes li.up::before { background: var(--good); }
+.changes li.down::before { background: var(--bad); }
+.changes li.info::before { background: var(--info); }
+.changes li.warn::before { background: var(--warn); }
+.step-nav { display: flex; gap: 0.6rem; margin-top: auto; padding-top: 0.5rem; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.6rem;
+  padding: 0 0.9rem;
+  border-radius: 11px;
+  border: 1.5px solid var(--rule);
+  background: var(--panel);
+  font: 650 0.88rem var(--f-mono);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn svg { width: 1rem; height: 1rem; flex: none; }
+.btn[disabled] { opacity: 0.45; cursor: default; }
+.btn.next { flex: 1; justify-content: space-between; background: var(--next); color: var(--next-ink); border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--lift); overflow: hidden; }
+.btn.next span { overflow: hidden; text-overflow: ellipsis; }
+.btn.next:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--lift); }
+.btn.back:not([disabled]):hover { background: var(--panel-2); }
+.keys { margin-top: 0.55rem; text-align: center; font: 500 0.68rem var(--f-mono); color: var(--ink-3); }
+.keys kbd { font: 600 0.66rem var(--f-mono); padding: 0.05rem 0.32rem; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; background: var(--panel-2); }
+
+.learn-card { background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; padding: 0.9rem 1.1rem; }
+.learn-card h3 { margin: 0 0 0.55rem; font: 700 0.72rem var(--f-mono); letter-spacing: 0.09em; text-transform: uppercase; }
+.learn-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.learn-card li { display: grid; grid-template-columns: 1.05rem 1fr; gap: 0.55rem; font-size: 0.88rem; line-height: 1.4; color: var(--ink-3); }
+.learn-card li::before { content: ""; width: 1.05rem; height: 1.05rem; border-radius: 4px; border: 1.5px solid var(--rule); background: var(--panel); }
+.learn-card li.on { color: var(--ink); }
+.learn-card li.on::before { background: var(--good) center / 0.7rem no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l2.5 2.5L10 3.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); border-color: var(--good); }
+
+
+.lb-row { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; min-width: 0; }
+.lb-slider { display: grid; grid-template-columns: auto minmax(7rem, 1fr) auto; align-items: center; gap: 0.6rem; flex: 1 1 15rem; min-width: 0; }
+.lb-lab { font: 600 0.68rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+.lb-val { font: 600 0.9rem var(--f-mono); font-variant-numeric: tabular-nums; min-width: 5.5ch; text-align: right; white-space: nowrap; }
+.lb-slider input[type="range"] { width: 100%; min-width: 0; accent-color: var(--accent); }
+.lb-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1.5px solid var(--rule); border-radius: 11px; background: var(--panel); max-width: 100%; }
+.lb-seg button { border: 0; background: transparent; color: var(--ink-2); font: 600 0.82rem var(--f-mono); padding: 0.35rem 0.7rem; border-radius: 8px; cursor: pointer; }
+.lb-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.lb-segwrap { display: inline-flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; min-width: 0; }
+.lb-btn { font: 650 0.82rem var(--f-mono); color: var(--ink); background: var(--panel); border: 1.5px solid var(--rule); border-radius: 9px; padding: 0.42rem 0.8rem; cursor: pointer; white-space: nowrap; }
+.lb-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.lb-chip { display: inline-flex; align-items: center; gap: 0.35rem; font: 600 0.82rem var(--f-mono); color: var(--ink); background: var(--panel); border: 1.5px solid var(--rule); border-radius: 99px; padding: 0.28rem 0.7rem; cursor: pointer; }
+.lb-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.lb-input { font: 500 0.95rem var(--f-mono); color: var(--ink); background: var(--panel); border: 1.5px solid var(--rule); border-radius: 9px; padding: 0.38rem 0.6rem; width: 9rem; }
+.lb-note { margin: 0; font-size: 0.88rem; color: var(--ink-2); }
+
+
+@media (max-width: 1320px) { .main { grid-template-columns: 13.5rem minmax(0, 1fr) 20rem; } }
+
+
+.mnav { display: none; }
+.scrim { display: none; }
+@media (max-width: 1099px) {
+  .app { height: auto; display: block; }
+  .main { display: flex; flex-direction: column; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  #menu-btn { display: inline-grid; }
+  .course {
+    position: fixed;
+    z-index: 50;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(20rem, 86vw);
+    border-radius: 0 16px 16px 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    box-shadow: 0 0 40px var(--shadow);
+  }
+  .app.menu-open .course { transform: none; }
+  .app.menu-open .scrim { display: block; position: fixed; inset: 0; z-index: 45; background: rgba(10, 16, 30, 0.35); }
+  .lesson { display: contents; }
+  .lesson-head { order: 1; }
+  .stage-card { order: 2; flex: none; }
+  .stage { flex: none; aspect-ratio: 10 / 7.2; min-height: 0; margin: 8px; }
+  .panel { order: 3; overflow: visible; }
+  .step-card .step-nav, .step-card .keys { display: none; }
+  .mnav {
+    display: flex;
+    gap: 0.6rem;
+    position: fixed;
+    z-index: 40;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.7rem max(16px, env(safe-area-inset-right, 0px)) calc(0.7rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    background: color-mix(in srgb, var(--panel) 94%, transparent);
+    backdrop-filter: blur(8px);
+    border-top: 1.5px solid var(--rule);
+  }
+  .stage-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .tools { flex-direction: column; }
+  .metrics { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 6px; }
+  .metric { min-width: 0; }
+  .metric .v { white-space: normal; }
+  .brand small { display: none; }
+}
+@media (max-width: 520px) {
+  .main { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); gap: 10px; }
+  .stage { margin: 6px; aspect-ratio: 10 / 7.4; }
+  .metric { padding: 0.3rem 0.5rem 0.34rem; }
+  .metric .v { font-size: 0.85rem; }
+  .tools .tool span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course { transition: none; }
+  .metric.flash { animation: none; }
+}
+
+/* ---- agents.css ---- */
+.ag-field { display: flex; align-items: center; gap: 0.6rem; flex: 1 1 100%; min-width: 0; }
+.ag-field input { flex: 1; min-width: 0; font: 500 0.9rem var(--f-mono); color: var(--ink); background: var(--panel); border: 1.5px solid var(--rule); border-radius: 9px; padding: 0.45rem 0.6rem; }
+.ag-field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+
+.main { grid-template-columns: 15.5rem minmax(0, 1fr); }
+.lesson { overflow-y: auto; gap: 10px; width: 100%; max-width: 1180px; margin: 0 auto; }
+.lesson-head { padding: 0.5rem 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; flex: none; }
+.lesson-head .head-row { flex: 1; margin: 0; }
+.lesson-head h1 { font-size: 1.15rem; }
+.lesson-head .blurb { display: none; }
+
+.step-card { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; padding: 0.7rem 1.1rem 0.75rem; border-left: 5px solid var(--accent); }
+.step-card .step-top { grid-column: 2; grid-row: 1; }
+.step-card h2 { grid-column: 1; grid-row: 1; margin: 0; }
+.step-card .step-text, .step-card .callout, .step-card .changes { grid-column: 1 / -1; }
+.step-card .step-text { margin-top: 0.3rem; }
+.step-card .step-text p { display: inline; margin: 0; font-size: 1rem; }
+.step-card .step-text p + p::before { content: " "; }
+.step-card .callout { margin: 0.5rem 0 0; padding: 0.4rem 0.7rem; }
+.step-card .changes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; margin-top: 0.45rem; }
+.step-card .changes h4 { margin: 0; }
+.step-card .changes ul { flex-direction: row; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0; }
+
+.stage-card { flex: 1 0 auto; }
+.stage { order: 1; min-height: 270px; }
+.stage-top { order: 2; padding: 0 10px 10px; }
+.try-box { order: 3; }
+.timeline { order: 4; }
+.flow-nav { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.6rem; }
+.flow-nav .keys { flex: 1; margin: 0; }
+.flow-nav .btn { flex: 0 1 auto; }
+.flow-nav .btn.next { min-width: 14rem; }
+
+.course .learn-card { border: 0; border-top: 1.5px solid var(--rule); border-radius: 0; background: none; }
+
+@media (max-width: 1320px) { .main { grid-template-columns: 13.5rem minmax(0, 1fr); } }
+@media (max-width: 1099px) {
+  .lesson { overflow: visible; max-width: none; }
+  .step-card { order: 2; grid-template-columns: minmax(0, 1fr); }
+  .step-card .step-top { grid-column: 1; grid-row: 1; }
+  .step-card h2 { grid-row: 2; margin-top: 0.4rem; }
+  .stage-card { order: 3; }
+  .stage { min-height: 0; }
+  .flow-nav { display: none; }
+}
+
+
+@media (min-width: 1100px) {
+  .lesson { max-width: none; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 21.5rem; grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 10px 12px; }
+  .lesson-head { display: none; }
+  .stage-card { display: contents; }
+  .step-card { grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr); padding: 0.9rem 1.1rem 1rem; }
+  .step-card .step-top { grid-column: 1; grid-row: 1; }
+  .step-card h2 { grid-column: 1; grid-row: 2; margin-top: 0.55rem; }
+  .step-card .step-text { margin-top: 0.45rem; }
+  .step-card .step-text p { font-size: 1.02rem; line-height: 1.5; }
+  .step-card .callout { margin-top: 0.75rem; padding: 0.55rem 0.7rem; }
+  .try-box { grid-column: 2; grid-row: 2; margin: 0; }
+  .stage-top { grid-column: 2; grid-row: 3; padding: 0; align-content: start; }
+  .stage-top .metrics { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 100%; }
+  .stage-top .metric { min-width: 0; }
+  .stage-top .metric .v { white-space: normal; }
+  .stage-top .tools { flex: 1 1 100%; }
+  .stage-top .tools .tool { flex: 1; justify-content: center; }
+  .stage { grid-column: 1; grid-row: 1 / span 4; margin: 0; min-height: 0; border-radius: 16px; }
+  .timeline { grid-column: 1 / -1; grid-row: 5; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 1.2rem; padding: 0.5rem 0.8rem 0.55rem; background: var(--panel); border: 1.5px solid var(--rule); border-radius: 16px; }
+  .tl-head { display: none; }
+  .flow-nav { display: contents; }
+  .flow-nav .keys { display: none; }
+  .flow-nav .btn:first-child { order: 1; }
+  .tl-track { order: 2; }
+  .flow-nav .btn.next { order: 3; min-width: 13rem; }
+}
+@media (min-width: 1100px) and (max-width: 1320px) { .lesson { grid-template-columns: minmax(0, 1fr) 18.5rem; } }
+
+
+.days { display: flex; gap: 6px; padding: 0.7rem 0.8rem 0.2rem; }
+.days .day { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; padding: 0.4rem 0.5rem; border-radius: 10px; border: 1.5px solid var(--rule); background: var(--panel); color: var(--ink-2); text-decoration: none; }
+.days .day b { font: 700 0.72rem var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.days .day i { font-size: 0.66rem; line-height: 1.2; font-style: normal; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.days a.day:hover { border-color: var(--accent); color: var(--ink); }
+.days .day.cur { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+.days .day.cur i { color: var(--ink-2); }
+
+</style>
+
+<div class="app" id="app" data-group="matter">
+  <header class="topbar">
+    <button class="icon-btn" id="menu-btn" type="button" aria-label="Open the course menu"></button>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 4"/><circle cx="16" cy="5.5" r="3.6" fill="#9cc7f2" stroke="currentColor" stroke-width="1.6"/><circle cx="26.5" cy="16" r="3" fill="#ffffff" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="26.5" r="3" fill="#b9e3c9" stroke="currentColor" stroke-width="1.6"/><circle cx="5.5" cy="16" r="3" fill="#f6d58f" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span>Live Agents</span>
+      <small>Agentic AI · Day 2</small>
+    </div>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="sound-btn" type="button" aria-pressed="false"></button>
+    <button class="icon-btn theme-btn" id="theme-btn" type="button">Auto</button>
+  </header>
+
+  <div class="main">
+    <aside class="course" id="course" aria-label="Course">
+      <nav class="days" id="days" aria-label="Days"></nav>
+      <div class="course-head">RAG and memory <span id="lesson-count"></span></div>
+      <nav class="course-list" id="course-list"></nav>
+      <div class="learn-card">
+        <h3>You'll learn</h3>
+        <ul id="learn"></ul>
+      </div>
+      <div class="progress">
+        <div class="row"><span>PROGRESS</span><span id="prog-n">0 / 0</span></div>
+        <div class="bar"><i id="prog-bar"></i></div>
+      </div>
+    </aside>
+
+    <section class="lesson" aria-label="Lesson">
+      <div class="lesson-head" id="lesson-head"></div>
+      <div class="step-card" id="step-card" aria-live="polite"></div>
+      <div class="stage-card">
+        <div class="stage-top">
+          <div class="metrics" id="metrics" aria-live="polite"></div>
+          <div class="tools">
+            <button class="tool" id="replay" type="button" title="Replay this step (R)"></button>
+            <button class="tool" id="pause" type="button" title="Pause or play (Space)"></button>
+          </div>
+        </div>
+        <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Lesson animation"></canvas></div>
+        <div class="try-box" id="try" hidden></div>
+        <div class="timeline">
+          <div class="tl-head">In this lesson <span id="tl-pos"></span></div>
+          <div class="tl-track" id="tl"></div>
+          <div class="flow-nav" id="flow-nav"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <nav class="mnav" id="mnav" aria-label="Step navigation"></nav>
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<script>/* ---- js/kit.js ---- */
+/* Live Book kit — shared drawing, formatting and control helpers (copied from ch01, page chrome removed). */
+(function () {
+  'use strict';
+  const LB = (window.LB = {});
+  const registry = new Map();
+  LB.demo = (id, setup) => registry.set(id, setup);
+  LB.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- math ---------- */
+  LB.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  LB.lerp = (a, b, t) => a + (b - a) * t;
+  LB.rand = (a, b) => a + Math.random() * (b - a);
+  LB.pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  LB.ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  LB.easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  LB.shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  /* ---------- DOM ---------- */
+  LB.h = function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) {
+      for (const k in props) {
+        const v = props[k];
+        if (v == null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+        else if (k === 'html') el.innerHTML = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else if (k === 'value' || k === 'checked' || k === 'disabled') el[k] = v;
+        else el.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const c of kids.flat(Infinity)) {
+      if (c == null || c === false) continue;
+      el.append(c.nodeType ? c : String(c));
+    }
+    return el;
+  };
+  const h = LB.h;
+  let uidN = 0;
+  LB.uid = (p = 'lb') => `${p}-${++uidN}`;
+
+  /* ---------- formatting ---------- */
+  const MINUS = '−';
+  const neg = (s) => String(s).replace(/^-/, MINUS);
+  LB.fix = (x, d = 2) => neg(Number(x).toFixed(d));
+  /** significant-figure string, e.g. LB.sig(0.004567, 3) -> "0.00457" */
+  LB.sig = (x, s = 3) => {
+    if (!isFinite(x)) return '—';
+    if (x === 0) return '0';
+    const p = Number(x).toPrecision(s);
+    if (/e/.test(p)) return LB.sci(x, s);
+    return neg(p);
+  };
+  /** scientific notation as HTML: LB.sci(6.02214076e23, 4) -> "6.022 × 10<sup>23</sup>" */
+  LB.sci = (x, s = 4, opts = {}) => {
+    if (!isFinite(x)) return '—';
+    if (x === 0) return '0';
+    const [m, e] = Number(x).toExponential(Math.max(0, s - 1)).split('e');
+    const ex = parseInt(e, 10);
+    if (opts.plain) return `${neg(m)}e${ex}`;
+    if (ex === 0 && !opts.always) return neg(m);
+    return `${neg(m)} × 10<sup>${neg(String(ex))}</sup>`;
+  };
+  /** chemical formula as HTML: "C6H12O6" -> C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>; "Na^+" -> Na<sup>+</sup>; leading coefficient stays full size */
+  LB.chem = (f) =>
+    '<span class="chem">' +
+    String(f)
+      .replace(/([A-Za-z)\]])(\d+)/g, '$1<sub>$2</sub>')
+      .replace(/\^(\d*)([+-])/g, (_, n, s) => `<sup>${n}${s === '-' ? MINUS : '+'}</sup>`) +
+    '</span>';
+  /** read a number typed by a student: accepts 6.022e23, 6.022x10^23, 6.022 × 10^23, commas, unicode minus */
+  LB.num = (str) => {
+    if (typeof str === 'number') return str;
+    let s = String(str).trim().replace(/[−–]/g, '-').replace(/,/g, '').replace(/\s+/g, '');
+    s = s.replace(/[x×*]10\^?\(?(-?\d+)\)?/i, 'e$1');
+    if (/^10\^?(-?\d+)$/.test(s)) s = '1e' + s.match(/^10\^?(-?\d+)$/)[1];
+    if (s === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return NaN;
+    return parseFloat(s);
+  };
+
+  /* ---------- theme colours (canvas reads CSS tokens) ---------- */
+  let colorCache = {};
+  const themeFns = new Set();
+  LB.color = (name) => {
+    if (colorCache[name] !== undefined) return colorCache[name];
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim();
+    return (colorCache[name] = v || '#888');
+  };
+  LB.onTheme = (fn) => themeFns.add(fn);
+  LB.isDark = () => {
+    const t = document.documentElement.getAttribute('data-theme');
+    if (t) return t === 'dark';
+    return matchMedia('(prefers-color-scheme: dark)').matches;
+  };
+  function themeChanged() {
+    colorCache = {};
+    themeFns.forEach((f) => {
+      try { f(); } catch (e) { console.error(e); }
+    });
+  }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChanged);
+  new MutationObserver(themeChanged).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  /** mix two hex colours, t in 0..1 */
+  LB.mix = (a, b, t) => {
+    const pa = hexToRgb(a), pb = hexToRgb(b);
+    if (!pa || !pb) return a;
+    const r = pa.map((v, i) => Math.round(v + (pb[i] - v) * t));
+    return `rgb(${r[0]},${r[1]},${r[2]})`;
+  };
+  LB.alpha = (hex, a) => {
+    const p = hexToRgb(hex);
+    return p ? `rgba(${p[0]},${p[1]},${p[2]},${a})` : hex;
+  };
+  function hexToRgb(c) {
+    if (!c) return null;
+    c = c.trim();
+    let m = c.match(/^#([0-9a-f]{3})$/i);
+    if (m) return m[1].split('').map((x) => parseInt(x + x, 16));
+    m = c.match(/^#([0-9a-f]{6})/i);
+    if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+    m = c.match(/^rgba?\(([^)]+)\)/);
+    if (m) return m[1].split(',').slice(0, 3).map((x) => parseFloat(x));
+    return null;
+  }
+  LB.FONT = {
+    ui: '"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif',
+    mono: '"IBM Plex Mono", ui-monospace, Menlo, monospace',
+    body: '"Newsreader", Georgia, serif',
+  };
+  /** canvas font shorthand: LB.font(600, 14) or LB.font(500, 12, 'mono') */
+  LB.font = (weight, px, fam = 'ui') => `${weight} ${px}px ${LB.FONT[fam]}`;
+
+  /* ---------- canvas ---------- */
+  /** LB.canvas(parent, {aspect, minH, maxH, height(w), drag}) -> {cv, ctx, w, h, draw, redraw()}
+      Sizes itself to the parent width; set c.draw = () => {...} for static drawings (redrawn on resize and theme change). */
+  LB.canvas = function (parent, opts = {}) {
+    const aspect = opts.aspect || 16 / 9;
+    const minH = opts.minH || 200;
+    const maxH = opts.maxH || 520;
+    const wrap = h('div', { class: 'lb-stage' + (opts.drag ? ' drag' : '') + (opts.cls ? ' ' + opts.cls : '') });
+    const cv = h('canvas', { role: 'img', 'aria-label': opts.label || 'Live demonstration' });
+    wrap.append(cv);
+    parent.append(wrap);
+    const ctx = cv.getContext('2d');
+    const c = { cv, ctx, wrap, w: 0, h: 0, dpr: 1, onresize: null };
+    // assigning c.draw schedules a first paint, so a static drawing never stays blank
+    let drawFn = null, pending = false;
+    Object.defineProperty(c, 'draw', {
+      get: () => drawFn,
+      set: (fn) => {
+        drawFn = fn;
+        if (fn && !pending) {
+          pending = true;
+          requestAnimationFrame(() => { pending = false; if (c.w && drawFn) drawFn(); });
+        }
+      },
+    });
+    // repaint once web fonts arrive, so canvas text uses the real faces
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (c.w && drawFn) drawFn(); });
+    function fit() {
+      const w = Math.floor(wrap.clientWidth);
+      if (!w) return;
+      const hh = Math.round(
+        opts.height ? opts.height(w) : LB.clamp(w / aspect, minH, maxH)
+      );
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (w === c.w && hh === c.h && dpr === c.dpr) return;
+      c.w = w; c.h = hh; c.dpr = dpr;
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(hh * dpr);
+      cv.style.width = w + 'px';
+      cv.style.height = hh + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (c.onresize) c.onresize(w, hh);
+      if (c.draw) c.draw();
+    }
+    c.fit = fit;
+    c.redraw = () => c.draw && c.draw();
+    new ResizeObserver(fit).observe(wrap);
+    fit();
+    LB.onTheme(() => c.draw && c.draw());
+    return c;
+  };
+
+  /** animation loop that only runs while `root` is on screen and the tab is visible. fn(dt, t) */
+  LB.loop = function (root, fn) {
+    let raf = 0, last = 0, visible = false, t = 0, paused = false;
+    function frame(now) {
+      raf = 0;
+      if (!visible || document.hidden || paused) return;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      t += dt;
+      try { fn(dt, t); } catch (e) { console.error(e); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    function kick() {
+      if (!raf && visible && !document.hidden && !paused) { last = 0; raf = requestAnimationFrame(frame); }
+    }
+    const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; kick(); }, { rootMargin: '120px' });
+    io.observe(root);
+    document.addEventListener('visibilitychange', kick);
+    return {
+      kick,
+      pause() { paused = true; },
+      resume() { paused = false; kick(); },
+      get visible() { return visible; },
+    };
+  };
+
+  /** a one-off tween: LB.animate(ms, p => {...}, ease).then(...) — runs regardless of visibility */
+  LB.animate = (ms, fn, ease = LB.ease) =>
+    new Promise((res) => {
+      if (LB.reduced) ms = Math.min(ms, 120);
+      const t0 = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - t0) / ms);
+        fn(ease(p), p);
+        if (p < 1) requestAnimationFrame(step);
+        else res();
+      }
+      requestAnimationFrame(step);
+    });
+  LB.sleep = (ms) => new Promise((r) => setTimeout(r, LB.reduced ? Math.min(ms, 60) : ms));
+
+  /** pointer helper in CSS px relative to the element: {down(x,y,e) -> false to ignore, move, up, hover} */
+  LB.pointer = function (el, hd) {
+    const pos = (e) => {
+      const r = el.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    };
+    let active = false;
+    el.addEventListener('pointerdown', (e) => {
+      const [x, y] = pos(e);
+      if (hd.down && hd.down(x, y, e) === false) return;
+      active = true;
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', (e) => {
+      const [x, y] = pos(e);
+      if (active) hd.move && hd.move(x, y, e);
+      else hd.hover && hd.hover(x, y, e);
+    });
+    const end = (e) => {
+      if (!active) return;
+      active = false;
+      const [x, y] = pos(e);
+      hd.up && hd.up(x, y, e);
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('pointerleave', (e) => { if (!active && hd.leave) hd.leave(e); });
+  };
+
+  /* ---------- controls ---------- */
+  /** LB.slider(parent, {id, label, min, max, step, value, unit, fmt(v)->html, oninput(v)}) */
+  LB.slider = function (parent, o) {
+    const id = o.id || LB.uid('sl');
+    const out = h('output', { class: 'lb-val', for: id });
+    const input = h('input', { type: 'range', id, min: o.min, max: o.max, step: o.step ?? 'any', value: o.value });
+    const lab = h('label', { class: 'lb-slider', for: id }, h('span', { class: 'lb-lab' }, o.label), input, out);
+    const fmt = o.fmt || ((v) => String(v));
+    const upd = () => { out.innerHTML = fmt(+input.value) + (o.unit ? ' ' + o.unit : ''); };
+    input.addEventListener('input', () => { upd(); o.oninput && o.oninput(+input.value); });
+    upd();
+    parent.append(lab);
+    return {
+      el: lab,
+      input,
+      get value() { return +input.value; },
+      set(v, fire) { input.value = v; upd(); if (fire && o.oninput) o.oninput(+input.value); },
+    };
+  };
+
+  /** LB.seg(parent, {label, options:[[value, html], ...], value, onchange(v)}) — segmented buttons */
+  LB.seg = function (parent, o) {
+    const box = h('div', { class: 'lb-seg', role: 'group', 'aria-label': o.label || 'Options' });
+    const btns = [];
+    let value = o.value;
+    const opts = o.options.map((x) => (Array.isArray(x) ? { value: x[0], label: x[1] } : x));
+    opts.forEach((op) => {
+      const b = h('button', { type: 'button', html: op.label, 'aria-pressed': String(op.value === value) });
+      b.addEventListener('click', () => api.set(op.value, true));
+      btns.push([op.value, b]);
+      box.append(b);
+    });
+    const api = {
+      el: box,
+      get value() { return value; },
+      set(v, fire) {
+        value = v;
+        btns.forEach(([bv, b]) => b.setAttribute('aria-pressed', String(bv === v)));
+        if (fire && o.onchange) o.onchange(v);
+      },
+    };
+    if (o.label && o.showLabel !== false) {
+      parent.append(h('div', { class: 'lb-segwrap' }, h('span', { class: 'lb-lab' }, o.label), box));
+    } else parent.append(box);
+    return api;
+  };
+
+  /** LB.btn(parent, html, onclick, kind) — kind: 'primary' | undefined */
+  LB.btn = function (parent, label, onclick, kind) {
+    const b = h('button', { type: 'button', class: 'lb-btn' + (kind ? ' ' + kind : ''), html: label });
+    b.addEventListener('click', onclick);
+    parent.append(b);
+    return b;
+  };
+
+  /** LB.readout(parent, [{k, label}]) -> {set(k, html), el} */
+  LB.readout = function (parent, items) {
+    const box = h('div', { class: 'lb-readout' });
+    const cells = {};
+    items.forEach((it) => {
+      const v = h('span', { class: 'v', html: it.value ?? '—' });
+      cells[it.k] = v;
+      box.append(h('div', null, h('span', { class: 'k', html: it.label }), v));
+    });
+    parent.append(box);
+    return {
+      el: box,
+      set(k, html) { if (cells[k] && cells[k].innerHTML !== String(html)) cells[k].innerHTML = html; },
+    };
+  };
+
+  LB.row = (parent, cls) => { const r = h('div', { class: 'lb-row' + (cls ? ' ' + cls : '') }); parent.append(r); return r; };
+  LB.note = (parent, html) => { const p = h('p', { class: 'lb-note', html }); parent.append(p); return p; };
+
+  /** Practice question.
+      LB.ask(parent, {n, q, answer: number, tol (relative, default 0.02), unit, solution, accept(v)->bool})
+      LB.ask(parent, {n, q, choices:[html...], correct: index, solution}) */
+  LB.ask = function (parent, o) {
+    const box = h('div', { class: 'lb-ask' });
+    box.append(h('div', { class: 'q', html: (o.n ? `<span class="qn">${o.n}</span>` : '') + o.q }));
+    const fb = h('div', { class: 'fb', 'aria-live': 'polite' });
+    const sol = h('div', { class: 'sol', html: o.solution || '' });
+    sol.hidden = true;
+    const showSol = () => { if (o.solution) sol.hidden = false; };
+    if (o.choices) {
+      const ch = h('div', { class: 'choices' });
+      o.choices.forEach((c, i) => {
+        const b = h('button', { type: 'button', class: 'lb-chip', html: `<span>${c}</span>` });
+        b.addEventListener('click', () => {
+          ch.querySelectorAll('.lb-chip').forEach((x) => x.classList.remove('right', 'wrong'));
+          if (i === o.correct) {
+            b.classList.add('right');
+            fb.className = 'fb good';
+            fb.innerHTML = o.right || 'Correct.';
+            showSol();
+          } else {
+            b.classList.add('wrong');
+            fb.className = 'fb bad';
+            fb.innerHTML = (o.hints && o.hints[i]) || 'Not quite. Try another option.';
+          }
+        });
+        ch.append(b);
+      });
+      box.append(ch);
+    } else {
+      const id = o.id || LB.uid('ask');
+      const inp = h('input', { class: 'lb-input', id, inputmode: 'decimal', autocomplete: 'off', placeholder: o.placeholder || 'your answer', 'aria-label': 'Answer' });
+      const go = h('button', { type: 'button', class: 'lb-btn primary', text: 'Check' });
+      const show = h('button', { type: 'button', class: 'lb-btn', text: 'Show solution' });
+      const check = () => {
+        const v = LB.num(inp.value);
+        if (!isFinite(v)) {
+          fb.className = 'fb bad';
+          fb.innerHTML = 'Type a number, for example 18.02 or 6.022e23.';
+          return;
+        }
+        const tol = o.tol ?? 0.02;
+        const ok = o.accept ? o.accept(v) : Math.abs(v - o.answer) <= Math.abs(o.answer) * tol + 1e-12;
+        fb.className = 'fb ' + (ok ? 'good' : 'bad');
+        fb.innerHTML = ok ? (o.right || 'Correct.') : (o.wrong ? o.wrong(v) : 'Not yet. Check your working, or open the solution.');
+        if (ok) showSol();
+      };
+      go.addEventListener('click', check);
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+      show.addEventListener('click', () => { sol.hidden = !sol.hidden; show.textContent = sol.hidden ? 'Show solution' : 'Hide solution'; });
+      box.append(h('div', { class: 'ans' }, inp, o.unit ? h('span', { class: 'unit', html: o.unit }) : null, go, o.solution ? show : null));
+    }
+    box.append(fb, sol);
+    parent.append(box);
+    return box;
+  };
+
+  /* ---------- atoms and molecules ---------- */
+  /** element data: standard atomic masses (IUPAC, rounded) and drawing colours */
+  LB.EL = {
+    H: { name: 'Hydrogen', m: 1.008, col: '#f3f5f9', txt: '#1b2436', r: 0.62, val: 1 },
+    He: { name: 'Helium', m: 4.003, col: '#cfe9f2', txt: '#123', r: 0.6, val: 0 },
+    Li: { name: 'Lithium', m: 6.94, col: '#b47ee0', txt: '#fff', r: 0.95, val: 1 },
+    C: { name: 'Carbon', m: 12.011, col: '#3b414d', txt: '#fff', r: 0.85, val: 4 },
+    N: { name: 'Nitrogen', m: 14.007, col: '#3d6fe0', txt: '#fff', r: 0.82, val: 3 },
+    O: { name: 'Oxygen', m: 15.999, col: '#e0433b', txt: '#fff', r: 0.8, val: 2 },
+    Na: { name: 'Sodium', m: 22.99, col: '#9a5be3', txt: '#fff', r: 1.0, val: 1 },
+    Mg: { name: 'Magnesium', m: 24.305, col: '#6fbf4a', txt: '#0d2608', r: 1.0, val: 2 },
+    Si: { name: 'Silicon', m: 28.085, col: '#c9a77a', txt: '#2a1d0a', r: 1.0, val: 4 },
+    P: { name: 'Phosphorus', m: 30.974, col: '#ef8a2d', txt: '#fff', r: 0.95, val: 3 },
+    S: { name: 'Sulphur', m: 32.06, col: '#f0c22c', txt: '#3a2c00', r: 0.95, val: 2 },
+    Cl: { name: 'Chlorine', m: 35.45, col: '#3fbb57', txt: '#06250d', r: 0.95, val: 1 },
+    Ar: { name: 'Argon', m: 39.95, col: '#86c8d8', txt: '#0c2a33', r: 0.95, val: 0 },
+    K: { name: 'Potassium', m: 39.098, col: '#8c4fd0', txt: '#fff', r: 1.1, val: 1 },
+    Ca: { name: 'Calcium', m: 40.078, col: '#8ea2b6', txt: '#0f1b27', r: 1.05, val: 2 },
+    Fe: { name: 'Iron', m: 55.845, col: '#c2652f', txt: '#fff', r: 1.0, val: 3 },
+    Cu: { name: 'Copper', m: 63.546, col: '#c97c48', txt: '#fff', r: 1.0, val: 2 },
+    Zn: { name: 'Zinc', m: 65.38, col: '#9aa3b5', txt: '#141a26', r: 1.0, val: 2 },
+    Ag: { name: 'Silver', m: 107.87, col: '#c7ccd6', txt: '#1a2030', r: 1.05, val: 1 },
+    Au: { name: 'Gold', m: 196.97, col: '#e3b21f', txt: '#3a2a00', r: 1.05, val: 1 },
+    Hg: { name: 'Mercury', m: 200.59, col: '#b8c0cc', txt: '#1a2030', r: 1.05, val: 2 },
+  };
+  const hiCache = {};
+  /** draw one atom as a shaded ball. o: {label (default auto), flat, alpha, ring} */
+  LB.atom = function (ctx, x, y, r, sym, o = {}) {
+    const e = LB.EL[sym] || { col: o.col || '#9aa', txt: '#000' };
+    const col = o.col || e.col;
+    ctx.save();
+    if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (o.flat || r < 5) ctx.fillStyle = col;
+    else {
+      const hi = hiCache[col] || (hiCache[col] = LB.mix(col, '#ffffff', 0.55));
+      const g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.08, x, y, r);
+      g.addColorStop(0, hi);
+      g.addColorStop(0.55, col);
+      g.addColorStop(1, LB.mix(col, '#000000', 0.22));
+      ctx.fillStyle = g;
+    }
+    ctx.fill();
+    ctx.lineWidth = Math.max(0.8, r * 0.07);
+    ctx.strokeStyle = o.ring || LB.color('atom-edge');
+    ctx.stroke();
+    const showLabel = o.label === undefined ? r >= 9 : o.label;
+    if (showLabel) {
+      ctx.fillStyle = e.txt || '#fff';
+      ctx.font = LB.font(650, Math.max(8, Math.round(r * (sym.length > 1 ? 0.78 : 0.95))));
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(typeof o.label === 'string' ? o.label : sym, x, y + r * 0.05);
+    }
+    ctx.restore();
+  };
+
+  /** molecule templates: [symbol, x, y] in units of one "atom size"; drawn space-filling */
+  LB.MOL = {
+    H2: [['H', -0.36, 0], ['H', 0.36, 0]],
+    O2: [['O', -0.46, 0], ['O', 0.46, 0]],
+    N2: [['N', -0.46, 0], ['N', 0.46, 0]],
+    Cl2: [['Cl', -0.55, 0], ['Cl', 0.55, 0]],
+    H2O: [['H', -0.62, 0.42], ['H', 0.62, 0.42], ['O', 0, 0]],
+    CO2: [['O', -0.98, 0], ['O', 0.98, 0], ['C', 0, 0]],
+    CH4: [['H', -0.6, -0.6], ['H', 0.6, -0.6], ['H', -0.6, 0.6], ['H', 0.6, 0.6], ['C', 0, 0]],
+    NH3: [['H', -0.68, 0.4], ['H', 0.68, 0.4], ['H', 0, -0.76], ['N', 0, 0]],
+    H2O2: [['H', -1.0, -0.55], ['H', 1.0, 0.55], ['O', -0.45, 0], ['O', 0.45, 0]],
+    HCl: [['H', -0.62, 0], ['Cl', 0.25, 0]],
+    CO: [['C', -0.45, 0], ['O', 0.45, 0]],
+    NO: [['N', -0.45, 0], ['O', 0.45, 0]],
+    NO2: [['O', -0.72, 0.42], ['O', 0.72, 0.42], ['N', 0, 0]],
+  };
+  /** draw a molecule. spec = key of LB.MOL or an array of [sym, x, y]; s = atom size in px; ang radians */
+  LB.molecule = function (ctx, x, y, spec, s, ang = 0, o = {}) {
+    const atoms = typeof spec === 'string' ? LB.MOL[spec] : spec;
+    if (!atoms) return;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const list = atoms
+      .map(([sym, dx, dy]) => [sym, x + (dx * ca - dy * sa) * s, y + (dx * sa + dy * ca) * s, (LB.EL[sym] || { r: 0.8 }).r * s * 0.62])
+      .sort((a, b) => a[3] - b[3]);
+    for (const [sym, ax, ay, r] of list) LB.atom(ctx, ax, ay, r, sym, o);
+  };
+
+  /** formula -> {C:1, H:4} ; supports parentheses like Ca(OH)2 */
+  LB.parseFormula = function (f) {
+    const stack = [{}];
+    const s = String(f).replace(/\s/g, '');
+    const tok = /([A-Z][a-z]?|\(|\)|\d+)/g;
+    const parts = s.match(tok) || [];
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (p === '(') stack.push({});
+      else if (p === ')') {
+        const grp = stack.pop();
+        let n = 1;
+        if (/^\d+$/.test(parts[i + 1] || '')) n = parseInt(parts[++i], 10);
+        const top = stack[stack.length - 1];
+        for (const k in grp) top[k] = (top[k] || 0) + grp[k] * n;
+      } else if (/^[A-Z]/.test(p)) {
+        let n = 1;
+        if (/^\d+$/.test(parts[i + 1] || '')) n = parseInt(parts[++i], 10);
+        const top = stack[stack.length - 1];
+        top[p] = (top[p] || 0) + n;
+      }
+    }
+    return stack[0];
+  };
+  /** molar mass from a formula using LB.EL masses, or an override table {H:1.008, ...} */
+  LB.molarMass = (f, masses) => {
+    const c = typeof f === 'string' ? LB.parseFormula(f) : f;
+    let sum = 0;
+    for (const k in c) sum += c[k] * ((masses && masses[k]) || (LB.EL[k] ? LB.EL[k].m : NaN));
+    return sum;
+  };
+
+  /** rounded rectangle path */
+  LB.rrect = (ctx, x, y, w, hh, r) => {
+    w = Math.max(0, w);
+    hh = Math.max(0, hh);
+    r = Math.max(0, Math.min(r, w / 2, hh / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + hh, r);
+    ctx.arcTo(x + w, y + hh, x, y + hh, r);
+    ctx.arcTo(x, y + hh, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+  /** text helper: LB.text(ctx, str, x, y, {size, weight, color, align, base, fam}) */
+  LB.text = (ctx, str, x, y, o = {}) => {
+    ctx.font = LB.font(o.weight || 500, o.size || 13, o.fam || 'ui');
+    ctx.fillStyle = o.color || LB.color('ink');
+    ctx.textAlign = o.align || 'left';
+    ctx.textBaseline = o.base || 'alphabetic';
+    ctx.fillText(str, x, y);
+  };
+
+  /** draw a chemical formula on canvas with real subscripts: LB.formulaText(ctx, 'H2O', x, y, {size, color, align, weight}) */
+  LB.formulaText = (ctx, f, x, y, o = {}) => {
+    const size = o.size || 14, small = Math.round(size * 0.68);
+    const parts = String(f).match(/(\d+|[^\d]+)/g) || [];
+    // a number is a subscript only straight after an element symbol or a bracket; coefficients stay full size
+    const runs = parts.map((p, i) => ({ p, sub: /^\d+$/.test(p) && i > 0 && /[A-Za-z)\]]$/.test(parts[i - 1]) }));
+    const big = LB.font(o.weight || 650, size, o.fam || 'ui'), sm = LB.font(o.weight || 650, small, o.fam || 'ui');
+    let width = 0;
+    runs.forEach((r) => { ctx.font = r.sub ? sm : big; r.w = ctx.measureText(r.p).width; width += r.w; });
+    let cx = o.align === 'center' ? x - width / 2 : o.align === 'right' ? x - width : x;
+    ctx.fillStyle = o.color || LB.color('ink');
+    ctx.textAlign = 'left';
+    ctx.textBaseline = o.base || 'middle';
+    runs.forEach((r) => {
+      ctx.font = r.sub ? sm : big;
+      ctx.fillText(r.p, cx, r.sub ? y + size * 0.28 : y);
+      cx += r.w;
+    });
+    return width;
+  };
+
+})();
+
+</script>
+<script>/* ---- js/scene.js ---- */
+/* Scene helpers. Every lesson scene draws in a fixed world of 1000 x 700 units; the player scales it to the stage.
+   Style: pastel fills, 2.5-unit ink outlines, a small offset "lift" shadow, mono labels.
+   Rich text markup (used by rich, pill, label): H_2O, CO_2, 10^23, cm^3, m^-3, _{12}C, Na^+, Cl^-, x_{A}. */
+(function () {
+  'use strict';
+  const SC = (LB.sc = {});
+  const C = (k) => LB.color(k);
+  SC.INK = 2.5;
+
+  /* ---------- rich text ---------- */
+  function runs(str) {
+    const out = [];
+    const s = String(str);
+    let i = 0, buf = '';
+    const push = (t, kind) => { if (t) out.push({ t, k: kind }); };
+    while (i < s.length) {
+      const ch = s[i];
+      if ((ch === '_' || ch === '^') && i + 1 < s.length) {
+        push(buf, 'n'); buf = '';
+        const kind = ch === '_' ? 'sub' : 'sup';
+        let t = '';
+        if (s[i + 1] === '{') {
+          const j = s.indexOf('}', i + 2);
+          t = s.slice(i + 2, j < 0 ? s.length : j);
+          i = j < 0 ? s.length : j + 1;
+        } else {
+          let j = i + 1;
+          if (s[j] === '-' || s[j] === '+') j++;
+          while (j < s.length && /[0-9]/.test(s[j])) j++;
+          if (j === i + 1) j = i + 2;
+          t = s.slice(i + 1, j);
+          i = j;
+        }
+        push(t.replace(/-/g, '−'), kind);
+        continue;
+      }
+      buf += ch;
+      i++;
+    }
+    push(buf, 'n');
+    return out;
+  }
+  function fontFor(o, kind) {
+    const size = o.size || 26;
+    const px = kind === 'n' ? size : Math.round(size * 0.68);
+    return LB.font(o.weight || 600, px, o.fam || 'mono');
+  }
+  /** width of rich text in world units */
+  SC.measure = (ctx, str, o = {}) => {
+    let w = 0;
+    for (const r of runs(str)) { ctx.font = fontFor(o, r.k); w += ctx.measureText(r.t).width; }
+    return w;
+  };
+  /** draw rich text; o: {size, weight, color, align: left|center|right, fam: mono|ui|body} ; y is the middle line */
+  SC.rich = (ctx, str, x, y, o = {}) => {
+    const size = o.size || 26;
+    const w = SC.measure(ctx, str, o);
+    let cx = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+    ctx.fillStyle = o.color || C('ink');
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (const r of runs(str)) {
+      ctx.font = fontFor(o, r.k);
+      const dy = r.k === 'sub' ? size * 0.3 : r.k === 'sup' ? -size * 0.32 : 0;
+      ctx.fillText(r.t, cx, y + dy);
+      cx += ctx.measureText(r.t).width;
+    }
+    return w;
+  };
+  SC.label = SC.rich;
+
+  /* ---------- shapes ---------- */
+  /** card with ink outline and a lift shadow. o: {fill, stroke, r, lift, lw, alpha} */
+  SC.card = (ctx, x, y, w, h, o = {}) => {
+    const r = o.r ?? 14, lift = o.lift ?? 5;
+    ctx.save();
+    if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+    if (lift) {
+      LB.rrect(ctx, x, y + lift, w, h, r);
+      ctx.fillStyle = C('lift');
+      ctx.globalAlpha *= 0.9;
+      ctx.fill();
+      ctx.globalAlpha /= 0.9;
+    }
+    LB.rrect(ctx, x, y, w, h, r);
+    // paint an opaque base first so a see-through fill never shows the lift shadow behind it
+    ctx.fillStyle = C('panel');
+    ctx.fill();
+    ctx.fillStyle = o.fill || C('panel');
+    ctx.fill();
+    ctx.lineWidth = o.lw ?? SC.INK;
+    ctx.strokeStyle = o.stroke || C('ink');
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const PILL = {
+    plain: ['panel', 'ink', 'ink'],
+    good: ['good-soft', 'good', 'good'],
+    bad: ['bad-soft', 'bad', 'bad'],
+    warn: ['warn-soft', 'warn', 'warn'],
+    info: ['info-soft', 'info', 'info'],
+    accent: ['accent', 'accent', 'accent-ink'],
+    lilac: ['s-lilac', 'ink', 'ink'],
+  };
+  /** status pill centred at (x, y). o: {kind, size, alpha (0..1, also pops the scale), icon: check|cross|warn|dot, align} -> {w, h} */
+  SC.pill = (ctx, x, y, str, o = {}) => {
+    const a = o.alpha ?? 1;
+    if (a <= 0.01) return { w: 0, h: 0 };
+    const [bg, bd, fg] = PILL[o.kind || 'plain'];
+    const size = o.size || 24;
+    const tw = SC.measure(ctx, str, { size, weight: 600 });
+    const ic = o.icon ? size * 1.05 : 0;
+    const w = tw + size * 1.2 + ic, hh = size * 1.75;
+    const s = 0.82 + 0.18 * LB.easeOut(a);
+    const left = o.align === 'left' ? x : x - w / 2;
+    ctx.save();
+    ctx.globalAlpha *= a;
+    ctx.translate(left + w / 2, y);
+    ctx.scale(s, s);
+    ctx.translate(-w / 2, 0);
+    LB.rrect(ctx, 0, -hh / 2 + 3, w, hh, hh / 2);
+    ctx.fillStyle = C('lift');
+    ctx.globalAlpha *= 0.85;
+    ctx.fill();
+    ctx.globalAlpha /= 0.85;
+    LB.rrect(ctx, 0, -hh / 2, w, hh, hh / 2);
+    ctx.fillStyle = C(bg);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = C(bd);
+    ctx.stroke();
+    let tx = size * 0.6;
+    if (o.icon) {
+      SC.icon(ctx, o.icon, tx + size * 0.38, 0, size * 0.42, C(fg));
+      tx += ic;
+    }
+    SC.rich(ctx, str, tx, 0, { size, color: C(fg), weight: 600 });
+    ctx.restore();
+    return { w, h: hh };
+  };
+
+  /** small icons: check, cross, warn, dot, arrow */
+  SC.icon = (ctx, kind, x, y, r, color) => {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = Math.max(2, r * 0.32);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (kind === 'check') { ctx.moveTo(x - r * 0.75, y); ctx.lineTo(x - r * 0.2, y + r * 0.6); ctx.lineTo(x + r * 0.8, y - r * 0.6); ctx.stroke(); }
+    else if (kind === 'cross') { ctx.moveTo(x - r * 0.6, y - r * 0.6); ctx.lineTo(x + r * 0.6, y + r * 0.6); ctx.moveTo(x + r * 0.6, y - r * 0.6); ctx.lineTo(x - r * 0.6, y + r * 0.6); ctx.stroke(); }
+    else if (kind === 'warn') {
+      ctx.moveTo(x, y - r); ctx.lineTo(x + r, y + r * 0.8); ctx.lineTo(x - r, y + r * 0.8); ctx.closePath(); ctx.lineWidth = Math.max(1.5, r * 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y - r * 0.3); ctx.lineTo(x, y + r * 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y + r * 0.52, r * 0.1, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'dot') { ctx.arc(x, y, r * 0.5, 0, Math.PI * 2); ctx.fill(); }
+    else if (kind === 'arrow') { ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x + r * 0.3, y - r * 0.6); ctx.lineTo(x + r, y); ctx.lineTo(x + r * 0.3, y + r * 0.6); ctx.stroke(); }
+    ctx.restore();
+  };
+
+  /** arrow along a polyline. o: {color, lw, head (size, 0 for none), dash, flow: t (moving dashes), progress 0..1 (draw only that much)} */
+  SC.arrow = (ctx, pts, o = {}) => {
+    if (pts.length < 2) return;
+    const color = o.color || C('ink');
+    const prog = o.progress ?? 1;
+    if (prog <= 0) return;
+    let total = 0;
+    const seg = [];
+    for (let i = 1; i < pts.length; i++) {
+      const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      seg.push(l);
+      total += l;
+    }
+    let left = total * prog;
+    const path = [pts[0]];
+    for (let i = 1; i < pts.length && left > 0; i++) {
+      const l = seg[i - 1];
+      if (left >= l) { path.push(pts[i]); left -= l; }
+      else {
+        const f = left / l;
+        path.push([LB.lerp(pts[i - 1][0], pts[i][0], f), LB.lerp(pts[i - 1][1], pts[i][1], f)]);
+        left = 0;
+      }
+    }
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = o.lw || 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (o.dash || o.flow != null) {
+      ctx.setLineDash(o.dash || [10, 9]);
+      if (o.flow != null) ctx.lineDashOffset = -o.flow * 40;
+    }
+    ctx.beginPath();
+    ctx.moveTo(path[0][0], path[0][1]);
+    for (let i = 1; i < path.length; i++) ctx.lineTo(path[i][0], path[i][1]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const head = o.head ?? 14;
+    if (head && prog >= 1) {
+      const [ax, ay] = path[path.length - 2], [bx, by] = path[path.length - 1];
+      const ang = Math.atan2(by - ay, bx - ax);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx - head * Math.cos(ang - 0.45), by - head * Math.sin(ang - 0.45));
+      ctx.lineTo(bx - head * Math.cos(ang + 0.45), by - head * Math.sin(ang + 0.45));
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+
+  /* ---------- lab objects ---------- */
+  /** digital balance: pan centred at x, top of the body at y. reading is a string ("120.80 g"). o: {w, unit, tint} */
+  SC.balance = (ctx, x, y, reading, o = {}) => {
+    const w = o.w || 300, hh = w * 0.3;
+    // pan
+    ctx.save();
+    ctx.fillStyle = C('s-grey');
+    ctx.strokeStyle = C('ink');
+    ctx.lineWidth = SC.INK;
+    LB.rrect(ctx, x - w * 0.36, y - 16, w * 0.72, 12, 6);
+    ctx.fill(); ctx.stroke();
+    ctx.fillRect(x - 6, y - 4, 12, 6);
+    ctx.restore();
+    SC.card(ctx, x - w / 2, y, w, hh, { fill: C('s-grey'), r: 16 });
+    // display
+    const dw = w * 0.62, dh = hh * 0.5;
+    ctx.save();
+    LB.rrect(ctx, x - dw / 2, y + hh * 0.25, dw, dh, 8);
+    ctx.fillStyle = '#0f1a14';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = C('ink');
+    ctx.stroke();
+    ctx.font = LB.font(600, Math.round(dh * 0.58), 'mono');
+    ctx.fillStyle = o.tint || '#7cf0a8';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(reading, x, y + hh * 0.5 + 1);
+    ctx.restore();
+  };
+
+  /** beaker: (x, y) = top-left of the glass. o: {level 0..1, liquid, marks: count, label, lip} */
+  SC.beaker = (ctx, x, y, w, h, o = {}) => {
+    ctx.save();
+    const lvl = LB.clamp(o.level ?? 0, 0, 1);
+    if (h * lvl > 3) {
+      const ly = y + h - h * lvl;
+      ctx.fillStyle = o.liquid || C('s-water');
+      ctx.globalAlpha = o.liquidAlpha ?? 0.75;
+      LB.rrect(ctx, x + 2, ly, w - 4, y + h - ly - 2, 10);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = C('s-glass');
+    LB.rrect(ctx, x, y, w, h, 12);
+    ctx.fill();
+    ctx.lineWidth = SC.INK;
+    ctx.strokeStyle = C('ink');
+    ctx.beginPath();
+    ctx.moveTo(x - 6, y - 4);
+    ctx.lineTo(x, y + 6);
+    ctx.lineTo(x, y + h - 12);
+    ctx.quadraticCurveTo(x, y + h, x + 12, y + h);
+    ctx.lineTo(x + w - 12, y + h);
+    ctx.quadraticCurveTo(x + w, y + h, x + w, y + h - 12);
+    ctx.lineTo(x + w, y);
+    ctx.stroke();
+    if (o.marks) {
+      ctx.lineWidth = 2;
+      for (let i = 1; i <= o.marks; i++) {
+        const my = y + h - (h * 0.85 * i) / o.marks;
+        ctx.beginPath();
+        ctx.moveTo(x + 6, my);
+        ctx.lineTo(x + (i % 2 ? 22 : 34), my);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    if (o.label) SC.rich(ctx, o.label, x + w / 2, y + h + 26, { size: 22, align: 'center', color: C('ink-2') });
+  };
+
+  /** thermometer: centre line x, from top to bottom (bulb centre). value in °C. o: {min, max, ticks, label} */
+  SC.thermometer = (ctx, x, top, bottom, value, o = {}) => {
+    const min = o.min ?? -20, max = o.max ?? 120;
+    const yOf = (v) => LB.lerp(bottom - 22, top + 10, (v - min) / (max - min));
+    ctx.save();
+    ctx.lineWidth = SC.INK;
+    ctx.strokeStyle = C('ink');
+    ctx.fillStyle = C('panel');
+    LB.rrect(ctx, x - 12, top, 24, bottom - top, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, bottom, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e0433b';
+    ctx.beginPath(); ctx.arc(x, bottom, 15, 0, Math.PI * 2); ctx.fill();
+    const vy = yOf(LB.clamp(value, min, max));
+    ctx.fillRect(x - 5, vy, 10, bottom - vy);
+    const step = o.ticks || 20;
+    ctx.fillStyle = C('ink-3');
+    ctx.font = LB.font(500, 18, 'mono');
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let v = Math.ceil(min / step) * step; v <= max; v += step) {
+      const yy = yOf(v);
+      ctx.fillRect(x - 20, yy - 1, 7, 2);
+      ctx.fillText(String(v).replace('-', '−'), x - 26, yy);
+    }
+    ctx.restore();
+  };
+
+  /** Bunsen burner / gas stove flame: base centre (x, y). o: {on 0..1, color (flame tint hex), t, h} */
+  SC.burner = (ctx, x, y, o = {}) => {
+    const on = o.on ?? 1, t = o.t || 0, fh = (o.h || 110) * on;
+    ctx.save();
+    SC.card(ctx, x - 60, y, 120, 20, { fill: C('s-grey'), r: 6, lift: 3 });
+    ctx.fillStyle = C('s-grey');
+    ctx.strokeStyle = C('ink');
+    ctx.lineWidth = SC.INK;
+    ctx.fillRect(x - 14, y - 70, 28, 70);
+    ctx.strokeRect(x - 14, y - 70, 28, 70);
+    if (fh > 2) {
+      const tint = o.color || '#3f7bff';
+      for (let L = 0; L < 3; L++) {
+        const hh = fh * (1 - L * 0.22) * (1 + 0.06 * Math.sin(t * 11 + L * 2));
+        const w = 34 - L * 8;
+        const sway = Math.sin(t * 4 + L) * 3;
+        ctx.beginPath();
+        ctx.moveTo(x - w / 2, y - 70);
+        ctx.bezierCurveTo(x - w / 2, y - 70 - hh * 0.5, x + sway - w * 0.15, y - 70 - hh * 0.8, x + sway, y - 70 - hh);
+        ctx.bezierCurveTo(x + sway + w * 0.15, y - 70 - hh * 0.8, x + w / 2, y - 70 - hh * 0.5, x + w / 2, y - 70);
+        ctx.closePath();
+        ctx.fillStyle = LB.alpha(L === 2 ? '#bcd6ff' : tint, L === 0 ? 0.45 : 0.7);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  };
+
+  /** pick n distinct, well spread random points inside a rect (for particle scenes) */
+  SC.scatter = (n, x, y, w, h, minD, seed = 1) => {
+    let s = seed;
+    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const pts = [];
+    let tries = 0;
+    while (pts.length < n && tries < n * 400) {
+      tries++;
+      const p = [x + rnd() * w, y + rnd() * h];
+      if (pts.every((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) >= minD)) pts.push(p);
+    }
+    while (pts.length < n) pts.push([x + rnd() * w, y + rnd() * h]);
+    return pts;
+  };
+})();
+
+</script>
+<script>/* ---- js/sound.js ---- */
+/* Sound effects, synthesised with the Web Audio API (no audio files).
+   One-shots:  LB.audio.play(name, {vol, rate, delay})
+   Ambients:   LB.audio.ambient(name, level 0..1) — call every frame while the sound should run; it fades out
+               by itself once the calls stop.
+   The context starts on the first click or key press (browsers block sound before that).
+   LB.audio.history keeps the last 200 requests, for tests. */
+(function () {
+  'use strict';
+  const A = (LB.audio = {});
+  let ctx = null, master = null, noiseBuf = null, muted = false, unlocked = false;
+  A.history = [];
+  try { muted = localStorage.getItem('lb-sound') === 'off'; } catch (_) {}
+
+  function ensure() {
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { ctx = new AC(); } catch (_) { return null; }
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18;
+    comp.ratio.value = 4;
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : 0.9;
+    master.connect(comp);
+    comp.connect(ctx.destination);
+    const len = ctx.sampleRate * 2;
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return ctx;
+  }
+  A.unlock = () => {
+    if (!ensure()) return;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    unlocked = true;
+  };
+  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, A.unlock, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend().catch(() => {});
+    else if (unlocked) ctx.resume().catch(() => {});
+  });
+  A.isMuted = () => muted;
+  A.setMuted = (m) => {
+    muted = !!m;
+    try { localStorage.setItem('lb-sound', muted ? 'off' : 'on'); } catch (_) {}
+    if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.05);
+  };
+  const live = () => ctx && unlocked && !muted && ctx.state === 'running';
+
+  /* ---------- building blocks ---------- */
+  function gainEnv(t, attack, hold, release, peak) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + attack);
+    if (hold) g.gain.setValueAtTime(Math.max(0.0002, peak), t + attack + hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + hold + release);
+    return g;
+  }
+  /** oscillator from f0 to f1 */
+  function tone(t, type, f0, f1, dur, vol, o = {}) {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    const g = gainEnv(t, o.attack ?? 0.004, o.hold ?? 0, Math.max(0.01, dur - (o.attack ?? 0.004)), vol);
+    let node = osc;
+    if (o.lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; osc.connect(f); node = f; }
+    if (o.vibrato) {
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = o.vibrato[0]; lg.gain.value = o.vibrato[1];
+      lfo.connect(lg); lg.connect(osc.frequency);
+      lfo.start(t); lfo.stop(t + dur + 0.05);
+    }
+    node.connect(g);
+    g.connect(o.out || master);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  }
+  /** filtered noise burst, filter frequency sweeping f0 -> f1 */
+  function noise(t, dur, vol, ftype, f0, f1, q = 0.8, o = {}) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.playbackRate.value = o.rate || 1;
+    const f = ctx.createBiquadFilter();
+    f.type = ftype;
+    f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    const g = gainEnv(t, o.attack ?? 0.005, o.hold ?? 0, Math.max(0.01, dur - (o.attack ?? 0.005) - (o.hold ?? 0)), vol);
+    src.connect(f); f.connect(g); g.connect(o.out || master);
+    const off = Math.random() * Math.max(0, 1.9 - dur);
+    src.start(t, off);
+    src.stop(t + dur + 0.05);
+  }
+  /** bell: a few inharmonic sine partials with a long decay */
+  function bell(t, f, vol, dur = 1.2) {
+    [[1, 1], [2.76, 0.35], [5.4, 0.12]].forEach(([m, a]) => tone(t, 'sine', f * m, f * m, dur / (m > 1 ? 2 : 1), vol * a, { attack: 0.003 }));
+  }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  /* ---------- the sound library ---------- */
+  const LIB = {
+    tick: (t, v) => { tone(t, 'sine', 1500, 1150, 0.05, 0.1 * v); noise(t, 0.02, 0.03 * v, 'highpass', 5000, 5000); },
+    back: (t, v) => { tone(t, 'sine', 950, 720, 0.06, 0.09 * v); },
+    click: (t, v) => { tone(t, 'triangle', 1100, 900, 0.03, 0.07 * v); },
+    slide: (t, v) => { tone(t, 'sine', 2300, 2300, 0.015, 0.025 * v); },
+    type: (t, v) => { noise(t, 0.018, 0.05 * v, 'highpass', 3000, 3000); tone(t, 'square', 1800, 1800, 0.012, 0.012 * v, { lp: 3000 }); },
+    pop: (t, v) => { tone(t, 'sine', rnd(320, 420), rnd(900, 1150), 0.07, 0.11 * v); },
+    good: (t, v) => { tone(t, 'triangle', 784, 784, 0.12, 0.09 * v); tone(t + 0.085, 'triangle', 1046.5, 1046.5, 0.2, 0.09 * v); },
+    bad: (t, v) => { tone(t, 'sawtooth', 220, 150, 0.2, 0.06 * v, { lp: 800 }); },
+    warn: (t, v) => { tone(t, 'triangle', 660, 640, 0.14, 0.07 * v); tone(t + 0.16, 'triangle', 660, 640, 0.14, 0.06 * v); },
+    chime: (t, v) => { bell(t, 1318.5, 0.07 * v, 1.1); bell(t + 0.12, 1975.5, 0.05 * v, 1.1); },
+    ding: (t, v) => { bell(t, 1760, 0.08 * v, 1.4); },
+    success: (t, v) => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(t + i * 0.09, 'triangle', f, f, i === 3 ? 0.5 : 0.16, 0.08 * v));
+      bell(t + 0.3, 2093, 0.035 * v, 1.2);
+    },
+    whoosh: (t, v) => { noise(t, 0.55, 0.12 * v, 'bandpass', 350, 2600, 1.2, { attack: 0.12 }); },
+    whooshDown: (t, v) => { noise(t, 0.55, 0.11 * v, 'bandpass', 2600, 350, 1.2, { attack: 0.08 }); },
+    hiss: (t, v) => { noise(t, 1.0, 0.07 * v, 'highpass', 3500, 2500, 0.7, { attack: 0.15, hold: 0.3 }); },
+    fizz: (t, v) => {
+      noise(t, 1.8, 0.05 * v, 'highpass', 6000, 4000, 0.7, { attack: 0.08, hold: 0.6 });
+      for (let i = 0; i < 46; i++) { const tt = t + Math.pow(Math.random(), 1.6) * 1.7; tone(tt, 'sine', rnd(2200, 4800), rnd(2600, 5600), 0.012, rnd(0.015, 0.04) * v); }
+    },
+    bang: (t, v) => { noise(t, 0.16, 0.38 * v, 'lowpass', 2400, 260, 0.9); tone(t, 'sine', 160, 55, 0.18, 0.3 * v); tone(t, 'square', 900, 500, 0.04, 0.03 * v, { lp: 2000 }); },
+    ignite: (t, v) => { noise(t, 0.5, 0.22 * v, 'lowpass', 300, 1800, 0.7, { attack: 0.05 }); tone(t, 'sine', 70, 110, 0.35, 0.12 * v); },
+    clunk: (t, v) => { tone(t, 'sine', 150, 85, 0.14, 0.24 * v); noise(t, 0.03, 0.07 * v, 'bandpass', 1800, 1800, 2); },
+    clink: (t, v) => { tone(t, 'sine', 2350, 2350, 0.25, 0.06 * v); tone(t, 'sine', 3520, 3520, 0.18, 0.035 * v); },
+    thud: (t, v) => { tone(t, 'sine', 95, 48, 0.22, 0.26 * v); },
+    beep: (t, v) => { tone(t, 'sine', 2000, 2000, 0.08, 0.06 * v); },
+    drip: (t, v) => { tone(t, 'sine', 1500, 480, 0.09, 0.11 * v); },
+    splash: (t, v) => {
+      noise(t, 0.45, 0.18 * v, 'lowpass', 2600, 500, 0.7);
+      for (let i = 0; i < 5; i++) tone(t + 0.05 + Math.random() * 0.35, 'sine', rnd(300, 500), rnd(800, 1300), 0.06, 0.06 * v);
+    },
+    pour: (t, v) => {
+      const out = ctx.createGain();
+      out.gain.value = 1;
+      out.connect(master);
+      noise(t, 1.3, 0.1 * v, 'bandpass', 700, 1100, 1.6, { attack: 0.15, hold: 0.7, out });
+      for (let i = 0; i < 12; i++) tone(t + 0.1 + Math.random() * 1.0, 'sine', rnd(250, 450), rnd(600, 1000), 0.05, 0.035 * v, { out });
+    },
+    bubbles: (t, v) => { for (let i = 0; i < 7; i++) tone(t + Math.random() * 0.6, 'sine', rnd(260, 420), rnd(700, 1200), 0.06, 0.07 * v); },
+    whistle: (t, v) => {
+      tone(t, 'sine', 2500, 2650, 1.5, 0.06 * v, { attack: 0.25, hold: 0.8, vibrato: [7, 45] });
+      noise(t, 1.5, 0.05 * v, 'bandpass', 2600, 2700, 9, { attack: 0.25, hold: 0.8 });
+    },
+    zap: (t, v) => { noise(t, 0.16, 0.08 * v, 'bandpass', 3200, 1800, 2); tone(t, 'sawtooth', 120, 100, 0.16, 0.05 * v, { lp: 1400 }); },
+    crack: (t, v) => { noise(t, 0.08, 0.2 * v, 'highpass', 1800, 900, 0.8); tone(t, 'square', 300, 120, 0.05, 0.03 * v, { lp: 1500 }); },
+    swish: (t, v) => { noise(t, 0.25, 0.06 * v, 'bandpass', 1200, 3000, 1.5, { attack: 0.05 }); },
+    count: (t, v) => { tone(t, 'sine', 1250, 1250, 0.04, 0.05 * v); },
+  };
+  A.names = Object.keys(LIB);
+  A.ambientNames = () => Object.keys(AMB);
+  let lastAt = {};
+  /** play a one-shot. o: {vol 0..2 (default 1), delay seconds, gap: minimum seconds since the same sound} */
+  A.play = (name, o = {}) => {
+    A.history.push([name, Math.round(performance.now())]);
+    if (A.history.length > 200) A.history.shift();
+    if (!LIB[name] || !live()) return;
+    const now = ctx.currentTime;
+    const gap = o.gap ?? 0.04;
+    if (lastAt[name] && now - lastAt[name] < gap) return;
+    lastAt[name] = now;
+    try { LIB[name](now + (o.delay || 0), o.vol ?? 1); } catch (e) { console.error('[sound]', name, e); }
+  };
+
+  /* ---------- ambient loops ---------- */
+  const AMB = {
+    flame: { setup(out) { const s = loopNoise(out, 'lowpass', 520, 0.6); return { level: 0.11, step(dt, lv) { s.g.gain.value = 1 + (Math.random() - 0.5) * 0.5; } }; } },
+    hum: {
+      setup(out) {
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+        o1.type = 'sine'; o1.frequency.value = 100; o2.type = 'sine'; o2.frequency.value = 200; g2.gain.value = 0.35;
+        o1.connect(out); o2.connect(g2); g2.connect(out); o1.start(); o2.start();
+        return { level: 0.035, stop() { o1.stop(); o2.stop(); } };
+      },
+    },
+    boil: {
+      setup(out) { loopNoise(out, 'lowpass', 260, 0.7); return { level: 0.05, acc: 0, step(dt, lv) { this.acc += dt * (6 + 22 * lv); while (this.acc > 1) { this.acc -= 1; tone(ctx.currentTime + Math.random() * 0.05, 'sine', rnd(220, 380), rnd(600, 1100), 0.06, 0.09 * lv, { out: master }); } } }; },
+    },
+    simmer: {
+      setup(out) { return { level: 0, acc: 0, step(dt, lv) { this.acc += dt * 4 * lv; while (this.acc > 1) { this.acc -= 1; tone(ctx.currentTime, 'sine', rnd(280, 420), rnd(700, 1000), 0.06, 0.05 * lv, { out: master }); } } }; },
+    },
+    fizz: {
+      setup(out) { loopNoise(out, 'highpass', 5200, 0.7); return { level: 0.035, acc: 0, step(dt, lv) { this.acc += dt * 40 * lv; while (this.acc > 1) { this.acc -= 1; tone(ctx.currentTime + Math.random() * 0.03, 'sine', rnd(2400, 5200), rnd(2800, 6000), 0.012, 0.03 * lv, { out: master }); } } }; },
+    },
+    sizzle: {
+      setup(out) { loopNoise(out, 'highpass', 3000, 0.9); return { level: 0.04, acc: 0, step(dt, lv) { this.acc += dt * 25 * lv; while (this.acc > 1) { this.acc -= 1; noise(ctx.currentTime, 0.02, 0.05 * lv, 'highpass', 2500, 2500, 1); } } }; },
+    },
+    bubbling: {
+      setup(out) { return { level: 0, acc: 0, step(dt, lv) { this.acc += dt * 7 * lv; while (this.acc > 1) { this.acc -= 1; tone(ctx.currentTime, 'sine', rnd(300, 520), rnd(900, 1400), 0.05, 0.05 * lv, { out: master }); } } }; },
+    },
+    gas: { setup(out) { loopNoise(out, 'highpass', 2600, 0.6); return { level: 0.035 }; } },
+    tick: {
+      setup(out) { return { level: 0, acc: 0, step(dt, lv) { this.acc += dt * (1 + 9 * lv); while (this.acc > 1) { this.acc -= 1; tone(ctx.currentTime, 'sine', 1250, 1250, 0.035, 0.04, { out: master }); } } }; },
+    },
+  };
+  let created = [];
+  function loopNoise(out, type, freq, q) {
+    const src = ctx.createBufferSource();
+    created.push(src);
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.value = 1;
+    src.connect(f); f.connect(g); g.connect(out);
+    src.start();
+    return { src, g };
+  }
+  const running = {}; // name -> {out, inst, target, seen, nodes}
+  A.ambientsHeard = new Set(); // for tests
+  A.ambient = (name, level = 1) => {
+    if (!AMB[name]) return;
+    A.ambientsHeard.add(name);
+    const r = running[name];
+    if (r) { r.target = LB.clamp(level, 0, 1); r.seen = performance.now(); return; }
+    if (!live() || level <= 0.001) return;
+    const out = ctx.createGain();
+    out.gain.value = 0.0001;
+    out.connect(master);
+    created = [];
+    const inst = AMB[name].setup(out);
+    running[name] = { out, inst, srcs: created, target: LB.clamp(level, 0, 1), cur: 0, seen: performance.now() };
+    created = [];
+  };
+  /** called by the player every frame; fades ambients toward their targets and stops forgotten ones */
+  A.frame = (dt) => {
+    const now = performance.now();
+    for (const name in running) {
+      const r = running[name];
+      const want = now - r.seen > 160 || !live() ? 0 : r.target;
+      r.cur += (want - r.cur) * Math.min(1, dt * 6);
+      try {
+        r.out.gain.setTargetAtTime(Math.max(0.0001, r.cur * (r.inst.level || 0.05)), ctx.currentTime, 0.03);
+        if (r.inst.step && r.cur > 0.01) r.inst.step(dt, r.cur);
+      } catch (_) {}
+      if (want === 0 && r.cur < 0.01) {
+        try { r.srcs.forEach((x) => x.stop()); r.out.disconnect(); if (r.inst.stop) r.inst.stop(); } catch (_) {}
+        delete running[name];
+      }
+    }
+  };
+  A.stopAll = () => { for (const n in running) running[n].target = 0, running[n].seen = 0; };
+})();
+
+</script>
+<script>/* ---- js/course.js ---- */
+/* Day 2 course map: modules in order, each listing lesson ids in order. */
+LB.lessons = [];
+LB.lesson = (def) => LB.lessons.push(def); // lesson files load before the player, so the registry lives here
+LB.BOOK = { day: 2, key: 'la-d2', days: [[1, 'LLM basics'], [2, 'RAG and memory'], [3, 'Agent patterns']] };
+LB.COURSE = [
+  { n: '01', title: 'Finding the right text', group: 'matter', lessons: ['embed', 'chunk'] },
+  { n: '02', title: 'Answering from it', group: 'laws', lessons: ['rag', 'search', 'memory'] },
+];
+
+</script>
+<script>/* ---- lessons/00-common.js ---- */
+/* Shared drawing helpers for the agent lessons (LB.ag). Plain text here is drawn with fillText, so underscores and
+   carets in code and JSON are safe (SC.rich and SC.pill would turn them into sub/superscripts). */
+(function () {
+  'use strict';
+  const SC = LB.sc;
+  const A = (LB.ag = {});
+  A.FILLS = ['s-blue', 's-green', 's-amber', 's-rose', 's-lilac'];
+
+  A.width = (ctx, str, size, weight) => {
+    ctx.font = LB.font(weight || 600, size, 'mono');
+    return ctx.measureText(str).width;
+  };
+  /** plain text; o: size, weight, color, align, alpha, maxW (shrinks to fit) */
+  A.text = (ctx, str, x, y, o = {}) => {
+    let size = o.size || 24;
+    if (o.maxW) {
+      const w = A.width(ctx, str, size, o.weight);
+      if (w > o.maxW) size *= o.maxW / w;
+    }
+    ctx.save();
+    if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+    ctx.font = LB.font(o.weight || 600, size, 'mono');
+    ctx.fillStyle = o.color || LB.color('ink');
+    ctx.textAlign = o.align || 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(str, x, y);
+    const w = ctx.measureText(str).width;
+    ctx.restore();
+    return w;
+  };
+  /** a numbered marker: the order to read the parts of a scene in */
+  A.badge = (ctx, x, y, n, o = {}) => {
+    const a = o.alpha ?? 1, r = o.r || 15;
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha *= a;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = LB.color('ink'); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = LB.color('panel'); ctx.stroke();
+    A.text(ctx, String(n), x, y + 1, { size: r * 1.15, weight: 700, align: 'center', color: LB.color('panel') });
+    ctx.restore();
+  };
+  /** a section heading with its reading-order number */
+  A.head = (ctx, n, str, x, y, size) => {
+    A.badge(ctx, x + 13, y, n, { r: 13 });
+    A.text(ctx, str, x + 36, y, { size, weight: 700, color: LB.color('ink-3'), maxW: 960 - x - 36 });
+  };
+  /** one labelled line in a card: label on the left, text, optional right-aligned note (o.right) */
+  A.row = (ctx, x, y, w, h, label, str, o = {}) => {
+    const a = o.alpha ?? 1;
+    if (a <= 0.01) return;
+    SC.card(ctx, x, y, w, h, { fill: o.fill, alpha: a, r: 10, lift: 3, lw: 2 });
+    const size = Math.min(o.size || 19, h * 0.55), lw = label ? o.labW ?? 120 : 0, rw = o.right ? o.rightW || 90 : 0;
+    if (label) A.text(ctx, label, x + 14, y + h / 2, { size: size * 0.8, weight: 700, color: LB.color('ink-3'), alpha: a, maxW: lw - 10 });
+    A.text(ctx, str, x + 14 + lw, y + h / 2, { size, alpha: a, maxW: w - 28 - lw - rw, color: o.color });
+    if (o.right) A.text(ctx, o.right, x + w - 14, y + h / 2, { size: size * 0.9, weight: 700, align: 'right', alpha: a, color: o.rightColor || LB.color('ink-2'), maxW: rw });
+  };
+  /** a short arrow pointing down, between two parts of a scene */
+  A.down = (ctx, S, x, y0, y1, a = 1) => {
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha *= a;
+    SC.arrow(ctx, [[x, y0], [x, y1]], { lw: 4, head: 11, flow: S.time });
+    ctx.restore();
+  };
+  /** a dashed empty slot with a line of grey text */
+  A.ghost = (ctx, x, y, w, h, str, size, a = 1) => {
+    if (a <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha *= a;
+    LB.rrect(ctx, x, y, w, h, 10);
+    ctx.setLineDash([7, 7]); ctx.lineWidth = 2; ctx.strokeStyle = LB.color('ink-3'); ctx.stroke();
+    ctx.restore();
+    A.text(ctx, str, x + w / 2, y + h / 2, { size, align: 'center', color: LB.color('ink-3'), maxW: w - 30, alpha: a });
+  };
+  /** a token chip, left edge at x, centred on y; returns its width */
+  A.chip = (ctx, x, y, str, o = {}) => {
+    const size = o.size || 24, w = A.width(ctx, str, size) + size * 0.8, h = size * 1.7, a = o.alpha ?? 1;
+    if (a <= 0.01) return w;
+    ctx.save();
+    ctx.globalAlpha *= a;
+    LB.rrect(ctx, x, y - h / 2, w, h, size * 0.35);
+    ctx.fillStyle = o.fill || LB.color('s-blue');
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = o.stroke || LB.color('ink');
+    ctx.stroke();
+    A.text(ctx, str, x + w / 2, y + 1, { size, align: 'center', color: o.color });
+    ctx.restore();
+    return w;
+  };
+  /** wrapped row of chips; o: size, maxW, alpha(i), fill(i). Returns the y of the last row. */
+  A.chips = (ctx, toks, x, y, o = {}) => {
+    const size = o.size || 24, gap = size * 0.3, maxW = o.maxW || 880;
+    let cx = x, cy = y;
+    toks.forEach((t, i) => {
+      const w = A.width(ctx, t, size) + size * 0.8;
+      if (cx + w > x + maxW && cx > x) { cx = x; cy += size * 2.1; }
+      A.chip(ctx, cx, cy, t, { size, alpha: o.alpha ? o.alpha(i) : 1, fill: o.fill ? o.fill(i) : LB.color(A.FILLS[i % A.FILLS.length]) });
+      cx += w + gap;
+    });
+    return cy;
+  };
+  /** a titled card with centred lines of text that shrink to fit */
+  A.note = (ctx, x, y, w, h, title, lines, o = {}) => {
+    const a = o.alpha ?? 1;
+    if (a <= 0.01) return;
+    SC.card(ctx, x, y, w, h, { fill: o.fill, alpha: a, r: 14, lift: o.lift ?? 5 });
+    // shrink the text when the lines would not fit the card (phones enlarge text)
+    const rows = (lines || []).length * 1.4 + (title ? 1.35 : 0) + 0.9;
+    const size = Math.min(o.size || 20, h / rows);
+    let ty = y + size * 1.1;
+    if (title) {
+      A.text(ctx, title, x + 16, ty, { size: size * 0.8, weight: 700, color: LB.color('ink-3'), alpha: a, maxW: w - 32 });
+      ty += size * 1.35;
+    }
+    (lines || []).forEach((s, i) => A.text(ctx, s, x + 16, ty + i * size * 1.4, { size, alpha: a, maxW: w - 32, color: o.color }));
+  };
+  /** rough tokeniser for the demos: short words are one token, long words split into pieces, other scripts
+      break into syllable-sized pieces. Real tokenisers differ in detail; the proportions are similar. */
+  A.tok = (str) => {
+    const out = [];
+    (String(str).match(/[A-Za-z]+|\d+|\p{L}\p{M}*|[^\s]/gu) || []).forEach((w) => {
+      const n = /^[A-Za-z]+$/.test(w) && w.length > 7 ? 4 : /^\d+$/.test(w) && w.length > 3 ? 3 : 0;
+      if (!n) out.push(w);
+      else for (let i = 0; i < w.length; i += n) out.push(w.slice(i, i + n));
+    });
+    return out;
+  };
+  A.words = (str) => (String(str).trim().match(/\S+/g) || []).length;
+  A.num = (n) => Math.round(n).toLocaleString('en-IN');
+  /** text field for a "Your turn" box */
+  A.input = (parent, label, value, oninput) => {
+    const input = LB.h('input', { type: 'text', value, maxlength: 90, 'aria-label': label });
+    input.addEventListener('input', () => oninput(input.value));
+    parent.append(LB.h('label', { class: 'ag-field' }, LB.h('span', { class: 'lb-lab' }, label), input));
+    return input;
+  };
+})();
+
+</script>
+<script>/* ---- lessons/11-embed.js ---- */
+/* Day 2.1 — Embeddings. A map of nine help articles where distance means difference in meaning; a question is
+   placed on the same map and its nearest articles are listed. Positions and scores are illustrative: a real
+   embedding has about 1,500 dimensions, drawn here as two. */
+(function () {
+  'use strict';
+  const SC = LB.sc, A = LB.ag;
+  const FILL = { refund: 's-rose', ship: 's-blue', acct: 's-green' };
+  const DOCS = [
+    ['refund time', 'Refunds reach your bank in 5 to 7 days', 150, 160, 'refund'],
+    ['return window', 'Return an item within 30 days', 300, 130, 'refund'],
+    ['damaged goods', 'Money back for damaged goods', 230, 240, 'refund'],
+    ['delivery time', 'Delivery takes 3 days in metros', 680, 140, 'ship'],
+    ['track parcel', 'Track your parcel in the app', 830, 180, 'ship'],
+    ['free shipping', 'Shipping is free above Rs 499', 740, 260, 'ship'],
+    ['reset password', 'Reset your password by email', 400, 320, 'acct'],
+    ['change phone', 'Change your phone number', 580, 355, 'acct'],
+    ['delete account', 'Delete your account', 470, 425, 'acct'],
+  ];
+  const QS = {
+    money: { label: 'Money back', q: 'How do I get my money back?', x: 228, y: 178 },
+    parcel: { label: 'My package', q: 'Where is my package?', x: 748, y: 195 },
+    login: { label: 'Forgot login', q: 'I forgot my login', x: 482, y: 368 },
+    sky: { label: 'Off-topic', q: 'Why is the sky blue?', x: 890, y: 405 },
+  };
+  const sim = (d, q) => 1 / (1 + Math.pow(Math.hypot(d[2] - q.x, d[3] - q.y) / 150, 2));
+
+  function init(S) { Object.assign(S.vars, { q: 'money', k: 3 }); }
+
+  function draw(ctx, S) {
+    const v = S.vars, F = (n) => S.fs(n), step = S.step;
+    S.metric('docs', '9');
+    if (step === 0) {
+      A.head(ctx, 1, 'THE QUESTION', 60, 80, F(20));
+      A.chips(ctx, ['How', 'do', 'I', 'get', 'my', 'money', 'back', '?'], 60, 140, { size: F(28), fill: () => LB.color('s-grey') });
+      A.head(ctx, 2, 'THE ARTICLE THAT ANSWERS IT', 60, 270, F(20));
+      A.chips(ctx, ['Refunds', 'reach', 'your', 'bank', 'in', '5', 'to', '7', 'days'], 60, 330, { size: F(28), fill: () => LB.color('s-rose'), alpha: (i) => S.at(0.3 + i * 0.1, 0.3) });
+      SC.pill(ctx, 500, 470, '0 words in common', { kind: 'bad', size: F(26), icon: 'warn', alpha: S.pop('zero', S.t > 1.6) });
+      SC.pill(ctx, 500, 545, 'a search for matching words finds nothing', { kind: 'plain', size: F(20), alpha: S.pop('none', S.t > 2.4) });
+      S.when('zero', S.t > 1.6, 'bad');
+      S.metric('ask', 'money back'); S.metric('best', '—'); S.metric('verdict', 'No word match', 'bad');
+      return;
+    }
+    if (step === 1) {
+      const nums = ['0.12', '-0.83', '0.44', '0.07', '-0.31', '0.91', '…'];
+      A.head(ctx, 1, 'TEXT', 60, 70, F(20));
+      A.text(ctx, 'Refunds reach your bank in 5 to 7 days', 60, 125, { size: F(28), maxW: 880 });
+      A.down(ctx, S, 500, 165, 215);
+      SC.card(ctx, 350, 220, 300, 76, { fill: LB.color('s-lilac'), r: 16 });
+      A.badge(ctx, 354, 224, 2);
+      A.text(ctx, 'EMBEDDING MODEL', 500, 258, { size: F(21), weight: 700, align: 'center', maxW: 270 });
+      A.down(ctx, S, 500, 305, 355);
+      A.head(ctx, 3, 'ITS EMBEDDING: A LIST OF NUMBERS', 60, 395, F(20));
+      A.chips(ctx, nums, 60, 455, { size: F(26), fill: () => LB.color('s-amber'), alpha: (i) => S.at(0.6 + i * 0.22, 0.3) });
+      A.text(ctx, 'About 1,500 numbers for a typical model.', 60, 545, { size: F(21), color: LB.color('ink-2'), maxW: 880, alpha: S.at(2.4, 0.4) });
+      A.text(ctx, 'Together they are a position: a point on a map of meaning.', 60, 590, { size: F(21), color: LB.color('ink-2'), maxW: 880, alpha: S.at(3.0, 0.4) });
+      S.metric('ask', '—'); S.metric('best', '—'); S.metric('verdict', '—');
+      return;
+    }
+
+    const q = QS[S.isTry ? v.q : 'money'], k = S.isTry ? v.k : 3;
+    const showQ = S.isTry || step >= 3, showList = S.isTry || step >= 4;
+    const ranked = DOCS.map((d) => ({ d, s: sim(d, q) })).sort((a, b) => b.s - a.s);
+    const top = ranked.slice(0, k), close = top[0].s >= 0.5;
+
+    A.head(ctx, 1, showQ ? 'MEANING MAP: DOTS ARE ARTICLES, Q IS THE QUESTION' : 'MEANING MAP: EACH DOT IS ONE HELP ARTICLE', 60, 50, F(19));
+    SC.card(ctx, 60, 76, 880, 378, { r: 14, lift: 3 });
+    if (showQ) top.forEach((r, i) => {
+      ctx.save();
+      ctx.globalAlpha = S.isTry ? 1 : S.at(0.6 + i * 0.25, 0.3);
+      ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(r.d[2], r.d[3]);
+      ctx.lineWidth = 4; ctx.strokeStyle = LB.color(r.s >= 0.5 ? 'accent' : 'ink-3'); ctx.setLineDash(r.s >= 0.5 ? [] : [6, 8]); ctx.stroke();
+      ctx.restore();
+    });
+    DOCS.forEach((d, i) => {
+      const a = step === 2 ? S.at(0.2 + i * 0.2, 0.3) : 1;
+      if (a <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.beginPath(); ctx.arc(d[2], d[3], 12, 0, Math.PI * 2);
+      ctx.fillStyle = LB.color(FILL[d[4]]); ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = LB.color('ink'); ctx.stroke();
+      ctx.restore();
+      A.text(ctx, d[0], d[2], d[3] - 26, { size: F(15), align: 'center', alpha: a, color: LB.color('ink-2'), maxW: 150 });
+    });
+    if (step === 2) SC.pill(ctx, 500, 100, 'similar meaning sits close together', { kind: 'good', size: F(19), icon: 'check', alpha: S.pop('near', S.t > 2.2) });
+    if (showQ) {
+      const a = S.isTry ? 1 : S.pop('q', S.t > 0.3);
+      A.badge(ctx, S.ease('qx', q.x, 8), S.ease('qy', q.y, 8), 'Q', { r: 18, alpha: a });
+    }
+    if (showList) {
+      A.head(ctx, 2, close ? `THE ${k} CLOSEST ARTICLES, WITH A SIMILARITY SCORE` : 'NOTHING IS CLOSE: THE HONEST ANSWER IS "NOT IN OUR DOCS"', 60, 486, F(19));
+      top.forEach((r, i) => {
+        A.row(ctx, 60, 506 + i * 36, 880, 33, String(i + 1), r.d[1], { size: F(18), labW: 36, fill: LB.color(r.s >= 0.5 ? FILL[r.d[4]] : 's-grey'),
+          right: r.s.toFixed(2), rightColor: LB.color(r.s >= 0.5 ? 'good' : 'ink-3'), alpha: S.isTry ? 1 : S.at(0.3 + i * 0.3, 0.3) });
+      });
+    }
+    S.metric('ask', showQ ? q.label : '—');
+    S.metric('best', showQ ? top[0].s.toFixed(2) : '—', !showQ ? '' : close ? 'good' : 'bad');
+    S.metric('verdict', !showQ ? '—' : close ? 'Match found' : 'No close match', !showQ ? '' : close ? 'good' : 'bad');
+  }
+
+  function controls(box, S) {
+    const v = S.vars;
+    LB.seg(box, { label: 'Ask', options: Object.keys(QS).map((k) => [k, QS[k].label]), value: v.q, onchange: (x) => { v.q = x; } });
+    LB.slider(box, { id: 'em-k', label: 'How many to fetch', min: 1, max: 5, step: 1, value: v.k, oninput: (x) => { v.k = x; } });
+  }
+
+  LB.lesson({
+    id: 'embed', module: 1, title: 'Embeddings',
+    blurb: 'How a computer finds text that means the same thing, even when no words match.',
+    minutes: 5, level: 'Beginner',
+    learn: ['Matching words is not matching meaning', 'An embedding turns text into a list of numbers', 'Texts with similar meaning get similar numbers', 'Search means: embed the question, take the nearest texts'],
+    metrics: [{ k: 'docs', label: 'Articles' }, { k: 'ask', label: 'Question' }, { k: 'best', label: 'Best score' }, { k: 'verdict', label: 'Result' }],
+    steps: [
+      { label: 'Words', tag: 'problem', title: 'Same meaning, no shared words', text: ['The user says "money back". The article says "refunds".', 'A search for matching words finds nothing.'], learn: 0 },
+      { label: 'Vector', tag: 'fix', title: 'Turn text into numbers', text: ['An embedding model reads a text and returns a long list of numbers, called a vector.', 'The numbers encode what the text is about.'], learn: 1 },
+      { label: 'Map', tag: 'key', title: 'Meaning becomes position', text: ['Treat each list as a point. Articles about the same thing land close together.'],
+        callout: { kind: 'key', text: 'Nobody labelled these groups. Closeness comes from the meaning alone.' }, learn: 2 },
+      { label: 'Question', tag: 'watch', title: 'Embed the question too', text: ['The question goes through the same model and lands on the same map.', '"Money back" lands among the refund articles.'], learn: 3 },
+      { label: 'Nearest', tag: 'watch', title: 'Take the nearest ones', text: ['Measure how close each article is and keep the top few.', 'The closeness is the similarity score.'],
+        callout: { kind: 'life', text: 'A vector database does exactly this, fast, over millions of texts.' }, learn: 3 },
+      { label: 'Try it', tag: 'try', title: 'Your turn', text: ['Ask each question and watch where Q lands.', 'Ask the off-topic one and read the scores.'], try: true },
+      { label: 'Recap', tag: 'recap', title: 'Embeddings', text: ['<b>Embedding:</b> text turned into a vector of numbers.', '<b>Similar meaning:</b> nearby vectors.', '<b>Semantic search:</b> embed the question, fetch the nearest.', '<b>Low scores:</b> nothing relevant exists.'] },
+    ],
+    scene: { init, draw, controls },
+  });
+})();
+
+</script>
+<script>/* ---- lessons/12-chunk.js ---- */
+/* Day 2.2 — Chunking. A 60-word document is cut into chunks of a chosen size and overlap. One fact spans six
+   words (27 to 32); the lesson shows whether any single chunk still holds it whole. */
+(function () {
+  'use strict';
+  const SC = LB.sc, A = LB.ag;
+  const N = 60, F0 = 27, F1 = 32;
+  const WORDS = { 27: 'return', 28: 'items', 29: 'within', 30: '30', 31: 'days', 32: 'free' };
+  // per step: [chunk size, overlap]
+  const PLAN = [[60, 0], [20, 0], [15, 0], [15, 5], [5, 0], null, [15, 5]];
+
+  function split(size, ov) {
+    const st = Math.max(1, size - ov), out = [];
+    for (let s = 0; ; s += st) { out.push([s, Math.min(N - 1, s + size - 1)]); if (s + size >= N) break; }
+    return out;
+  }
+  const phrase = (a, b) => { const w = []; for (let i = a; i <= b; i++) w.push(WORDS[i]); return w.join(' '); };
+
+  function init(S) { Object.assign(S.vars, { size: 15, ov: 0 }); }
+
+  function draw(ctx, S) {
+    const v = S.vars, F = (n) => S.fs(n);
+    const size = S.isTry ? v.size : PLAN[S.step][0];
+    const ov = Math.min(S.isTry ? v.ov : PLAN[S.step][1], size - 5);
+    const cs = split(size, ov);
+    const whole = cs.findIndex((c) => c[0] <= F0 && c[1] >= F1);
+    const stored = cs.reduce((a, c) => a + c[1] - c[0] + 1, 0);
+    const col = (c) => LB.color(A.FILLS[c % A.FILLS.length]);
+
+    A.head(ctx, 1, 'THE DOCUMENT: 60 WORDS, COLOURED BY CHUNK', 60, 50, F(19));
+    for (let i = 0; i < N; i++) {
+      const x = 60 + (i % 12) * 74, y = 78 + Math.floor(i / 12) * 40, w = 68, h = 32;
+      const mine = cs.map((c, j) => (c[0] <= i && c[1] >= i ? j : -1)).filter((j) => j >= 0);
+      ctx.save();
+      LB.rrect(ctx, x, y, w, h, 7);
+      ctx.fillStyle = col(mine[0]); ctx.fill();
+      if (mine.length > 1) { ctx.clip(); ctx.fillStyle = col(mine[1]); ctx.fillRect(x + w / 2, y, w / 2, h); }
+      ctx.restore();
+      const fact = i >= F0 && i <= F1;
+      LB.rrect(ctx, x, y, w, h, 7);
+      ctx.lineWidth = fact ? 4 : 1.5; ctx.strokeStyle = LB.color(fact ? 'accent' : 'ink'); ctx.stroke();
+      if (fact) A.text(ctx, WORDS[i], x + w / 2, y + h / 2 + 1, { size: F(15), weight: 700, align: 'center', maxW: w - 8 });
+      else { LB.rrect(ctx, x + 14, y + 13, w - 28, 6, 3); ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = LB.color('ink'); ctx.fill(); ctx.restore(); }
+    }
+
+    A.head(ctx, 2, `${cs.length} ${cs.length === 1 ? 'CHUNK' : 'CHUNKS'}: EACH IS EMBEDDED AND STORED ON ITS OWN`, 60, 318, F(19));
+    const X = (i) => 60 + (i * 880) / N;
+    cs.forEach((c, j) => {
+      const x = X(c[0]), w = X(c[1] + 1) - x - 3, y = 342 + (ov > 0 ? (j % 2) * 30 : 0);
+      ctx.save();
+      ctx.globalAlpha = S.isTry ? 1 : S.at(0.2 + j * 0.12, 0.3);
+      LB.rrect(ctx, x, y, w, 24, 6);
+      ctx.fillStyle = col(j); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = LB.color('ink'); ctx.stroke();
+      A.text(ctx, w > 90 ? 'chunk ' + (j + 1) : String(j + 1), x + w / 2, y + 13, { size: F(14), align: 'center', maxW: w - 6 });
+      ctx.restore();
+    });
+    LB.rrect(ctx, X(F0), 410, X(F1 + 1) - X(F0), 8, 4);
+    ctx.fillStyle = LB.color('accent'); ctx.fill();
+    A.text(ctx, 'the fact', (X(F0) + X(F1 + 1)) / 2, 434, { size: F(15), weight: 700, align: 'center', color: LB.color('accent') });
+
+    A.head(ctx, 3, 'QUESTION: "HOW LONG DO I HAVE TO RETURN AN ITEM?"', 60, 484, F(19));
+    let title, lines, fill, kind;
+    if (whole < 0) {
+      const a = cs.reduce((best, c, j) => (c[0] <= F0 && c[1] >= F0 && c[1] > cs[best][1] ? j : best), cs.findIndex((c) => c[0] <= F0 && c[1] >= F0));
+      const e = cs[a][1];
+      title = 'THE FACT IS CUT IN TWO'; fill = 's-rose'; kind = 'bad';
+      lines = [`Chunk ${a + 1} ends with "${phrase(F0, e)}".`, `The next one has "${phrase(e + 1, F1)}".`, 'Neither chunk can answer the question.'];
+    } else if (size >= 40) {
+      title = 'FOUND, BUT BURIED'; fill = 's-amber'; kind = 'warn';
+      lines = [`Chunk ${whole + 1} has the fact, among ${size - 6} other words.`, 'Its embedding is a blur of many topics,', 'and you pay to send every word.'];
+    } else {
+      title = 'ONE CHUNK ANSWERS IT'; fill = 's-green'; kind = 'good';
+      lines = [`Chunk ${whole + 1} holds the whole fact:`, `"${phrase(F0, F1)}"`, ov > 0 ? 'Overlap repeated the words at the boundary.' : 'The cut happened to fall outside it.'];
+    }
+    A.note(ctx, 60, 508, 880, 140, title, lines, { size: F(21), fill: LB.color(fill) });
+    S.when('cut', whole < 0, 'bad');
+    S.when('ok', kind === 'good', 'ding');
+
+    S.metric('size', size + ' words');
+    S.metric('ov', ov + ' words');
+    S.metric('n', String(cs.length));
+    S.metric('stored', stored + ' words', stored > 90 ? 'warn' : '');
+    S.metric('fact', whole < 0 ? 'Cut in two' : kind === 'warn' ? 'Buried' : 'Whole', kind);
+  }
+
+  function controls(box, S) {
+    const v = S.vars;
+    LB.slider(box, { id: 'ck-size', label: 'Chunk size', min: 5, max: 60, step: 5, value: v.size, oninput: (x) => { v.size = x; } });
+    LB.slider(box, { id: 'ck-ov', label: 'Overlap', min: 0, max: 20, step: 5, value: v.ov, oninput: (x) => { v.ov = x; } });
+  }
+
+  LB.lesson({
+    id: 'chunk', module: 1, title: 'Chunking',
+    blurb: 'Documents are cut into pieces before they are embedded. Where you cut decides what can be found.',
+    minutes: 5, level: 'Beginner',
+    learn: ['Long documents are split into chunks, each with its own embedding', 'A cut through a fact makes it unfindable', 'Overlap repeats the boundary so facts survive', 'Chunk size trades precision against context'],
+    metrics: [{ k: 'size', label: 'Chunk size' }, { k: 'ov', label: 'Overlap' }, { k: 'n', label: 'Chunks' }, { k: 'stored', label: 'Stored' }, { k: 'fact', label: 'The fact' }],
+    steps: [
+      { label: 'Too long', tag: 'problem', title: 'One embedding for a whole document is a blur', text: ['A real handbook covers hundreds of topics. One vector for all of it matches every question weakly.', 'Sending the whole document to the model is slow and costly.'] },
+      { label: 'Split', tag: 'fix', title: 'Cut it into chunks', text: ['Split the document into pieces and embed each piece.', 'A search now returns the one small piece that matters.'], learn: 0 },
+      { label: 'Cut', tag: 'problem', title: 'A cut can slice through a fact', text: ['With 15-word chunks the boundary falls inside the return policy.', 'Half a fact answers nothing.'], learn: 1 },
+      { label: 'Overlap', tag: 'fix', title: 'Overlap the chunks', text: ['Each chunk repeats the last few words of the one before.', 'A fact on a boundary now sits whole inside at least one chunk.'],
+        changes: [['up', 'Facts kept whole'], ['warn', 'More text stored and embedded']], learn: 2 },
+      { label: 'Size', tag: 'key', title: 'Size is a trade-off', text: ['Tiny chunks, as here, cut facts and lose the words around them.', 'Huge chunks keep everything and bury it in noise.'],
+        callout: { kind: 'life', text: 'A common starting point is a few hundred tokens per chunk with 10 to 20% overlap. Then measure.' }, learn: 3 },
+      { label: 'Try it', tag: 'try', title: 'Your turn', text: ['With no overlap, find the sizes that keep the fact whole.', 'Then set size 15 and add overlap until it survives.'], try: true },
+      { label: 'Recap', tag: 'recap', title: 'Chunking', text: ['<b>Chunk:</b> a piece of a document with its own embedding.', '<b>Overlap:</b> shared words between neighbours.', '<b>Too small:</b> facts cut, context lost.', '<b>Too large:</b> blurry matches, higher cost.'] },
+    ],
+    scene: { init, draw, controls },
+  });
+})();
+
+</script>
+<script>/* ---- lessons/21-rag.js ---- */
+/* Day 2.3 — RAG. Four parts, top to bottom: the question, the chunks a search brings back, the prompt built
+   from them, and the answer. With RAG off the model answers from training data alone. Scores are illustrative. */
+(function () {
+  'use strict';
+  const SC = LB.sc, A = LB.ag;
+  const QS = {
+    ret: { label: 'Return window', q: 'How long do I have to return an item?',
+      chunks: [['returns.md', ['Items can be returned', 'within 30 days.'], 0.86], ['refunds.md', ['Refunds reach your bank', 'in 5 to 7 days.'], 0.61], ['shipping.md', ['Delivery takes 3 days', 'in metros.'], 0.34]],
+      alone: ['Most shops allow 14 days, so probably 14 days.'],
+      ans: () => ({ lines: ['You have 30 days to return it.'], src: 'returns.md', kind: 'good' }) },
+    sale: { label: 'Sale item', q: 'Can I return a sale item?',
+      chunks: [['returns.md', ['Items can be returned', 'within 30 days.'], 0.8], ['sale-terms.md', ['Sale items cannot', 'be returned.'], 0.74], ['refunds.md', ['Refunds reach your bank', 'in 5 to 7 days.'], 0.52]],
+      alone: ['Yes, sale items can usually be returned.'],
+      ans: (k) => (k >= 2 ? { lines: ['No. Sale items cannot be returned.'], src: 'sale-terms.md', kind: 'good' } : { lines: ['Yes, within 30 days.'], src: 'returns.md', kind: 'miss' }) },
+    gift: { label: 'Gift cards', q: 'Do you sell gift cards?',
+      chunks: [['shipping.md', ['Shipping is free', 'above Rs 499.'], 0.31], ['returns.md', ['Items can be returned', 'within 30 days.'], 0.27], ['refunds.md', ['Refunds reach your bank', 'in 5 to 7 days.'], 0.22]],
+      alone: ['Yes! Gift cards start at Rs 500.'],
+      ans: () => ({ lines: ['I can\'t find that in the help docs.'], src: null, kind: 'honest' }) },
+  };
+  const VERDICT = {
+    made: ['bad', 'made up: the model never saw your policy', 'Made up'],
+    miss: ['bad', 'the right chunk was ranked 2nd and never sent', 'Wrong: chunk missed'],
+    honest: ['good', 'no chunk is close, so it says so', 'Honest "not found"'],
+    good: ['good', 'grounded in your document', 'Grounded'],
+  };
+  // per step: RAG on?, parts shown (or play them on a clock), question
+  const PLAN = [{ rag: false, play: true }, { rag: true, rows: 2 }, { rag: true, rows: 3 }, { rag: true, rows: 4 }, { rag: true, play: true, q: 'gift' }, null, { rag: true, rows: 4 }];
+
+  function init(S) { Object.assign(S.vars, { q: 'sale', rag: 'on', k: 1, t0: 0 }); }
+  const reset = (S) => { S.vars.t0 = S.time; };
+
+  function draw(ctx, S) {
+    const v = S.vars, F = (n) => S.fs(n);
+    const p = S.isTry ? { rag: v.rag === 'on', play: true, q: v.q } : PLAN[S.step];
+    const q = QS[p.q || 'ret'], k = S.isTry ? v.k : 2, t = S.isTry ? S.time - v.t0 : S.t;
+    const vis = p.play ? Math.min(4, 1 + Math.floor(t / 0.8)) : p.rows;
+    const on = (n) => S.pop('part' + n, n <= vis);
+    const out = p.rag ? q.ans(k) : { lines: q.alone, src: null, kind: 'made' };
+
+    A.head(ctx, 1, 'QUESTION', 40, 40, F(19));
+    A.row(ctx, 40, 62, 920, 50, 'user', q.q, { size: F(21), fill: LB.color('s-blue'), labW: 80 });
+
+    A.down(ctx, S, 500, 118, 142, on(2));
+    if (on(2) > 0.01) A.head(ctx, 2, p.rag ? `SEARCH YOUR DOCUMENTS: THE ${k === 1 ? 'TOP CHUNK IS' : 'TOP ' + k + ' CHUNKS ARE'} KEPT` : 'SEARCH YOUR DOCUMENTS', 40, 158, F(19));
+    if (p.rag) q.chunks.forEach((c, i) => {
+      const kept = i < k;
+      A.note(ctx, 40 + i * 312, 178, 296, 104, `${c[0]}  ·  ${c[2].toFixed(2)}${kept ? '' : '  ·  not sent'}`, c[1],
+        { size: F(18), fill: LB.color(kept ? (c[2] >= 0.5 ? 's-green' : 's-amber') : 'panel'), alpha: on(2) * (kept ? 1 : 0.4) });
+    });
+    else A.ghost(ctx, 40, 178, 920, 104, 'no search: the model has only what it learned in training', F(19), on(2));
+
+    A.down(ctx, S, 500, 290, 312, on(3));
+    if (on(3) > 0.01) A.head(ctx, 3, 'THE PROMPT YOUR CODE BUILDS', 40, 328, F(19));
+    const files = q.chunks.slice(0, k).map((c) => '[' + c[0] + ']').join(' ');
+    A.note(ctx, 40, 348, 920, 110, null, p.rag
+      ? ['Answer only from the context. If it is not there, say so.', 'Context: ' + files, 'Question: ' + q.q]
+      : ['You are a helpful assistant.', 'Question: ' + q.q], { size: F(19), fill: LB.color('s-grey'), alpha: on(3) });
+
+    A.down(ctx, S, 500, 466, 488, on(4));
+    if (on(4) > 0.01) A.head(ctx, 4, 'THE MODEL\'S ANSWER', 40, 504, F(19));
+    A.note(ctx, 40, 524, 920, 92, null, out.lines.concat(out.src ? ['source: ' + out.src] : []),
+      { size: F(21), fill: LB.color(out.kind === 'good' ? 's-green' : out.kind === 'honest' ? 's-blue' : 's-rose'), alpha: on(4) });
+    const ver = VERDICT[out.kind], done = vis >= 4 && on(4) > 0.9;
+    SC.pill(ctx, 500, 652, ver[1], { kind: ver[0], size: F(19), icon: ver[0] === 'good' ? 'check' : 'warn', alpha: S.pop('ver-' + out.kind, done) });
+    S.when('good', done && ver[0] === 'good', 'ding');
+    S.when('bad', done && ver[0] === 'bad', 'bad');
+
+    S.metric('rag', p.rag ? 'On' : 'Off', p.rag ? 'good' : 'warn');
+    S.metric('sent', p.rag && vis >= 2 ? String(k) : '0');
+    S.metric('size', vis >= 3 ? `about ${p.rag ? 40 + k * 45 : 20} tok` : '…');
+    S.metric('answer', done ? ver[2] : '…', done ? ver[0] : '');
+  }
+
+  function controls(box, S) {
+    const v = S.vars;
+    reset(S);
+    LB.seg(box, { label: 'Ask', options: Object.keys(QS).map((k) => [k, QS[k].label]), value: v.q, onchange: (x) => { v.q = x; reset(S); } });
+    LB.seg(box, { label: 'RAG', options: [['on', 'On'], ['off', 'Off']], value: v.rag, onchange: (x) => { v.rag = x; reset(S); } });
+    LB.slider(box, { id: 'rg-k', label: 'Chunks to send', min: 1, max: 3, step: 1, value: v.k, oninput: (x) => { v.k = x; reset(S); } });
+    LB.btn(box, 'Run again', () => reset(S), 'primary');
+  }
+
+  LB.lesson({
+    id: 'rag', module: 2, title: 'RAG',
+    blurb: 'Retrieval-augmented generation: look the answer up first, then let the model write it.',
+    minutes: 5, level: 'Beginner',
+    learn: ['A model alone guesses about your private data', 'Retrieve: search your documents for the closest chunks', 'Augment: paste those chunks into the prompt', 'Generate: the model answers from them and names its source'],
+    metrics: [{ k: 'rag', label: 'RAG' }, { k: 'sent', label: 'Chunks sent' }, { k: 'size', label: 'Prompt size' }, { k: 'answer', label: 'Answer' }],
+    steps: [
+      { label: 'Guess', tag: 'problem', title: 'The model never read your policy', text: ['Ask about your own shop and it answers from general knowledge.', 'It sounds confident and it is wrong.'], learn: 0 },
+      { label: 'Retrieve', tag: 'fix', title: 'First, search your documents', text: ['Embed the question and fetch the closest chunks, as in the last two lessons.'], learn: 1 },
+      { label: 'Augment', tag: 'watch', title: 'Put the chunks in the prompt', text: ['Your code builds a prompt: an instruction, the retrieved chunks, then the question.', 'The model now has the facts in front of it.'], learn: 2 },
+      { label: 'Generate', tag: 'key', title: 'The model answers from the context', text: ['It reads the chunks and writes the answer, with the source.'],
+        callout: { kind: 'key', text: 'RAG changes what the model reads, not the model. No training is involved.' }, learn: 3 },
+      { label: 'No match', tag: 'watch', title: 'When nothing relevant is found', text: ['Every chunk scores low. Because the prompt says "answer only from the context", the model admits it does not know.'],
+        callout: { kind: 'warn', text: 'Without that instruction it would fall back to guessing.' } },
+      { label: 'Try it', tag: 'try', title: 'Your turn', text: ['Ask about the sale item while sending 1 chunk, then 2.', 'Turn RAG off and compare the answers.'], try: true },
+      { label: 'Recap', tag: 'recap', title: 'RAG', text: ['<b>Retrieve:</b> find the closest chunks.', '<b>Augment:</b> add them to the prompt.', '<b>Generate:</b> answer from them, with a source.', '<b>Most failures:</b> the right chunk was never retrieved.'] },
+    ],
+    scene: { init, enter: reset, draw, controls },
+  });
+})();
+
+</script>
+<script>/* ---- lessons/22-search.js ---- */
+/* Day 2.4 — Keyword, vector and hybrid search. One question, one search method, a ranked list, and a verdict on
+   whether the right article came first. Rankings are illustrative; hybrid merges the two lists by rank. */
+(function () {
+  'use strict';
+  const SC = LB.sc, A = LB.ag;
+  const DOCS = {
+    A: ['error-codes', 'Error E-4417: payment gateway timeout'], B: ['refunds', 'Refunds reach your bank in 5 to 7 days'],
+    C: ['damaged-items', 'Damaged items: send a photo for a replacement'], D: ['payments', 'Payment failed? Try another card'],
+    E: ['tracking', 'Track your order in the app'],
+  };
+  const QS = {
+    code: { label: 'Error code', q: 'What does E-4417 mean?', want: 'A',
+      keyword: [['A', 'exact word: E-4417']],
+      vector: [['D', 'about payments'], ['A', 'about payments'], ['B', 'about money']],
+      hybrid: [['A', 'keyword #1, vector #2'], ['D', 'vector #1 only'], ['B', 'vector #3 only']] },
+    broken: { label: 'Broken parcel', q: 'My parcel arrived broken', want: 'C',
+      keyword: [],
+      vector: [['C', 'broken ≈ damaged'], ['E', 'about deliveries'], ['B', 'weak match']],
+      hybrid: [['C', 'vector #1'], ['E', 'vector #2'], ['B', 'vector #3']] },
+    money: { label: 'Money back', q: 'When will I get my money back?', want: 'B',
+      keyword: [],
+      vector: [['B', 'money back ≈ refund'], ['D', 'about payments'], ['A', 'weak match']],
+      hybrid: [['B', 'vector #1'], ['D', 'vector #2'], ['A', 'vector #3']] },
+  };
+  const NAME = { keyword: 'KEYWORD', vector: 'VECTOR', hybrid: 'HYBRID' };
+  const WHY_BAD = {
+    vector: ['Vectors capture topics, not exact strings.', 'A code like E-4417 carries almost no meaning,', 'so a general payments article outranks it.'],
+    keyword: ['Keyword search needs the same words.', 'None of the question\'s key words', 'appears in the right article.'],
+  };
+  const PLAN = [['broken', 'vector'], ['code', 'vector'], ['code', 'keyword'], ['broken', 'keyword'], ['code', 'hybrid'], null, ['code', 'hybrid']];
+
+  function init(S) { Object.assign(S.vars, { q: 'code', m: 'vector' }); }
+
+  function draw(ctx, S) {
+    const v = S.vars, F = (n) => S.fs(n);
+    const [qk, m] = S.isTry ? [v.q, v.m] : PLAN[S.step];
+    const q = QS[qk], res = q[m];
+    const right = res.length > 0 && res[0][0] === q.want;
+
+    A.head(ctx, 1, 'QUESTION', 60, 50, F(19));
+    A.row(ctx, 60, 72, 880, 52, 'user', q.q, { size: F(22), fill: LB.color('s-blue'), labW: 80 });
+    A.down(ctx, S, 500, 132, 160);
+
+    A.head(ctx, 2, m === 'hybrid' ? 'HYBRID: KEYWORD LIST + VECTOR LIST, MERGED BY RANK' : `RESULTS FROM ${NAME[m]} SEARCH, BEST FIRST`, 60, 180, F(19));
+    if (!res.length) A.ghost(ctx, 60, 204, 880, 56, 'no results: no article shares a key word with the question', F(19));
+    res.forEach(([id, why], i) => {
+      const hit = id === q.want;
+      A.row(ctx, 60, 204 + i * 64, 880, 54, String(i + 1), DOCS[id][1], { size: F(20), labW: 40, fill: LB.color(hit ? 's-green' : 's-grey'),
+        right: why, rightW: 260, rightColor: LB.color(hit ? 'good' : 'ink-3'), alpha: S.isTry ? 1 : S.at(0.3 + i * 0.3, 0.3) });
+    });
+
+    A.down(ctx, S, 500, 404, 432);
+    A.head(ctx, 3, 'DID THE RIGHT ARTICLE COME FIRST?', 60, 452, F(19));
+    const lines = right
+      ? [`"${DOCS[q.want][0]}" is ranked first.`, m === 'hybrid' ? 'Either method finding it is enough to surface it.' : m === 'keyword' ? 'The exact word matched.' : 'The meaning matched, with no shared words.']
+      : res.length ? WHY_BAD[m] : WHY_BAD.keyword;
+    A.note(ctx, 60, 476, 880, 150, right ? 'YES' : res.length ? 'NO: THE TOP RESULT IS WRONG' : 'NO: NOTHING FOUND', lines, { size: F(21), fill: LB.color(right ? 's-green' : 's-rose') });
+    S.when('ok', right, 'ding');
+    S.when('bad', !right, 'bad');
+
+    S.metric('method', NAME[m][0] + NAME[m].slice(1).toLowerCase());
+    S.metric('top', res.length ? DOCS[res[0][0]][0] : 'nothing', right ? 'good' : 'bad');
+    S.metric('verdict', right ? 'Right article first' : res.length ? 'Wrong article first' : 'Nothing found', right ? 'good' : 'bad');
+  }
+
+  function controls(box, S) {
+    const v = S.vars;
+    LB.seg(box, { label: 'Ask', options: Object.keys(QS).map((k) => [k, QS[k].label]), value: v.q, onchange: (x) => { v.q = x; } });
+    LB.seg(box, { label: 'Search', options: [['keyword', 'Keyword'], ['vector', 'Vector'], ['hybrid', 'Hybrid']], value: v.m, onchange: (x) => { v.m = x; } });
+  }
+
+  LB.lesson({
+    id: 'search', module: 2, title: 'Keyword, vector, hybrid',
+    blurb: 'Two ways to search, each blind where the other sees. Good RAG uses both.',
+    minutes: 4, level: 'Beginner',
+    learn: ['Vector search matches meaning', 'Keyword search matches exact words, codes and names', 'Each one fails where the other works', 'Hybrid search runs both and merges the rankings'],
+    metrics: [{ k: 'method', label: 'Search method' }, { k: 'top', label: 'Top result' }, { k: 'verdict', label: 'Verdict' }],
+    steps: [
+      { label: 'Vector', tag: 'setup', title: 'Vector search matches meaning', text: ['"Broken" and "damaged" share no letters, yet the right article comes first.'], learn: 0 },
+      { label: 'Blind spot', tag: 'problem', title: 'Vectors blur exact codes', text: ['Ask about error E-4417. The embedding knows it is "something about payments".', 'A general payments article wins.'], learn: 2 },
+      { label: 'Keyword', tag: 'watch', title: 'Keyword search finds the exact string', text: ['Keyword search (often an algorithm called BM25) scores articles by the words they share with the question.', 'E-4417 appears in one article only.'], learn: 1 },
+      { label: 'Its blind spot', tag: 'problem', title: 'Keywords miss a rephrased question', text: ['Back to the broken parcel. No article contains "broken" or "parcel".', 'Keyword search returns nothing.'], learn: 2 },
+      { label: 'Hybrid', tag: 'fix', title: 'Run both and merge', text: ['Hybrid search runs the two searches and combines their rankings.', 'An article ranked high by either method rises to the top.'],
+        callout: { kind: 'life', text: 'Many production systems add a reranker: a second model that re-orders the top results more carefully.' }, learn: 3 },
+      { label: 'Try it', tag: 'try', title: 'Your turn', text: ['For each question, find a search method that fails.', 'Then check that hybrid gets all three right.'], try: true },
+      { label: 'Recap', tag: 'recap', title: 'Keyword, vector, hybrid', text: ['<b>Vector:</b> meaning, synonyms, rephrasing.', '<b>Keyword:</b> exact codes, names, rare words.', '<b>Hybrid:</b> both lists merged by rank.', '<b>Reranker:</b> a careful second pass over the top results.'] },
+    ],
+    scene: { init, draw, controls },
+  });
+})();
+
+</script>
+<script>/* ---- lessons/23-memory.js ---- */
+/* Day 2.5 — Memory. Session 1 on top, a long-term store in the middle, session 2 below. Short-term memory is
+   the messages of the current session; long-term memory is a store your code writes to and searches. */
+(function () {
+  'use strict';
+  const SC = LB.sc, A = LB.ag;
+  const FACTS = ['diet: vegetarian', 'allergy: peanuts', 'city: Pune'];
+  const ASK = {
+    dinner: { label: 'Dinner idea', q: 'Suggest a dinner for me.', use: [0, 1], on: 'Paneer tikka with mint chutney. No peanuts.', off: 'How about butter chicken with peanut chutney?' },
+    dentist: { label: 'Find a dentist', q: 'Find me a dentist nearby.', use: [2], on: 'Here are three dentists in Pune.', off: 'Which city are you in?' },
+  };
+  // per step: is there a memory store, is session 2 shown, are the two kinds labelled
+  const PLAN = [{ mem: false, s2: false }, { mem: false, s2: true }, { mem: true, s2: false }, { mem: true, s2: true }, { mem: true, s2: true, labels: true }, null, { mem: true, s2: true }];
+
+  function init(S) { Object.assign(S.vars, { mem: 'on', ask: 'dentist', t0: 0 }); }
+  const reset = (S) => { S.vars.t0 = S.time; };
+
+  function draw(ctx, S) {
+    const v = S.vars, F = (n) => S.fs(n);
+    const p = S.isTry ? { mem: v.mem === 'on', s2: true } : PLAN[S.step];
+    const ask = ASK[S.isTry ? v.ask : 'dinner'], t = S.isTry ? S.time - v.t0 : S.t;
+    const at = (t0) => LB.clamp((t - t0) / 0.35, 0, 1);
+    const storeShown = p.mem || S.step >= 1 || S.isTry;
+
+    A.head(ctx, 1, 'SESSION 1 · MONDAY', 60, 40, F(19));
+    A.row(ctx, 60, 62, 880, 44, 'user', 'I\'m vegetarian, allergic to peanuts, and I live in Pune.', { size: F(19), fill: LB.color('s-blue'), labW: 110 });
+    A.row(ctx, 60, 112, 880, 44, 'assistant', 'Noted!', { size: F(19), fill: LB.color('s-lilac'), labW: 110 });
+    if (p.labels) SC.pill(ctx, 740, 40, 'short-term: this session only', { kind: 'info', size: F(16), alpha: S.pop('st', true) });
+
+    if (storeShown) {
+      A.head(ctx, 2, 'LONG-TERM MEMORY: A STORE YOUR CODE OWNS', 60, 215, F(19));
+      if (p.mem) {
+        SC.card(ctx, 60, 238, 880, 92, { r: 12, fill: LB.color('s-amber'), lift: 4 });
+        let x = 84;
+        FACTS.forEach((f, i) => { x += A.chip(ctx, x, 284, f, { size: F(19), fill: LB.color('panel'), alpha: S.step === 2 ? S.at(0.8 + i * 0.4, 0.3) : 1 }) + 14; });
+        A.down(ctx, S, 880, 162, 232, S.step === 2 ? S.at(0.3, 0.4) : 1);
+        A.text(ctx, 'save', 866, 196, { size: F(15), align: 'right', color: LB.color('ink-2'), alpha: S.step === 2 ? S.at(0.3, 0.4) : 1 });
+        if (p.labels) SC.pill(ctx, 440, 360, 'long-term: survives sessions', { kind: 'good', size: F(16), alpha: S.pop('lt', true) });
+      } else A.ghost(ctx, 60, 238, 880, 92, 'no memory store: nothing was saved on Monday', F(19));
+    }
+
+    let recalled = 0, answered = false;
+    if (p.s2) {
+      const use = p.mem ? ask.use : [];
+      A.head(ctx, 3, 'SESSION 2 · FRIDAY: A NEW, EMPTY CONTEXT', 60, 392, F(19));
+      A.row(ctx, 60, 414, 880, 44, 'user', ask.q, { size: F(19), fill: LB.color('s-blue'), labW: 110, alpha: at(0.3) });
+      if (p.mem) {
+        A.down(ctx, S, 880, 336, 408, at(1.0));
+        A.text(ctx, 'search', 866, 372, { size: F(15), align: 'right', color: LB.color('ink-2'), alpha: at(1.0) });
+        SC.card(ctx, 60, 464, 880, 50, { r: 10, fill: LB.color('s-amber'), lift: 3, lw: 2, alpha: at(1.1) });
+        A.text(ctx, 'recalled', 74, 489, { size: F(15), weight: 700, color: LB.color('ink-3'), alpha: at(1.1) });
+        let x = 170;
+        use.forEach((i) => { x += A.chip(ctx, x, 489, FACTS[i], { size: F(17), fill: LB.color('panel'), alpha: at(1.3) }) + 10; });
+        if (at(1.3) >= 1) recalled = use.length;
+      } else A.ghost(ctx, 60, 464, 880, 50, 'nothing recalled: the model starts from zero', F(18), at(1.1));
+      A.row(ctx, 60, 520, 880, 52, 'assistant', p.mem ? ask.on : ask.off, { size: F(20), fill: LB.color(p.mem ? 's-green' : 's-rose'), labW: 110, alpha: at(2.0) });
+      answered = at(2.0) >= 1;
+      SC.pill(ctx, 500, 622, 'only the facts that match the question are recalled', { kind: 'good', size: F(19), icon: 'check', alpha: S.pop('good', answered && p.mem) });
+      SC.pill(ctx, 500, 622, 'it has forgotten everything from Monday', { kind: 'bad', size: F(19), icon: 'warn', alpha: S.pop('bad', answered && !p.mem) });
+      S.when('good', answered && p.mem, 'ding');
+      S.when('bad', answered && !p.mem, 'bad');
+    }
+
+    S.metric('stored', p.mem ? '3 facts' : '0', p.mem ? 'good' : '');
+    S.metric('recalled', p.s2 ? String(recalled) : '—');
+    S.metric('answer', !p.s2 ? '—' : !answered ? '…' : p.mem ? 'Personal' : 'Generic', !answered ? '' : p.mem ? 'good' : 'bad');
+  }
+
+  function controls(box, S) {
+    const v = S.vars;
+    reset(S);
+    LB.seg(box, { label: 'Long-term memory', options: [['on', 'On'], ['off', 'Off']], value: v.mem, onchange: (x) => { v.mem = x; reset(S); } });
+    LB.seg(box, { label: 'Ask on Friday', options: Object.keys(ASK).map((k) => [k, ASK[k].label]), value: v.ask, onchange: (x) => { v.ask = x; reset(S); } });
+    LB.btn(box, 'Run again', () => reset(S), 'primary');
+  }
+
+  LB.lesson({
+    id: 'memory', module: 2, title: 'Agent memory',
+    blurb: 'How an agent remembers you next week, when the model itself remembers nothing.',
+    minutes: 4, level: 'Beginner',
+    learn: ['Short-term memory is the current session\'s messages', 'A new session starts with an empty context', 'Long-term memory is a store your code writes facts to', 'Recall is a search: only relevant facts go back into the context'],
+    metrics: [{ k: 'stored', label: 'Stored' }, { k: 'recalled', label: 'Recalled' }, { k: 'answer', label: 'Friday\'s answer' }],
+    steps: [
+      { label: 'Monday', tag: 'setup', title: 'The user tells the agent about themselves', text: ['During this session the facts sit in the context, so the agent can use them.', 'That is short-term memory.'], learn: 0 },
+      { label: 'Friday', tag: 'problem', title: 'A new session starts empty', text: ['Friday\'s context holds none of Monday\'s messages.', 'The suggestion ignores the diet and the allergy.'], learn: 1 },
+      { label: 'Write', tag: 'fix', title: 'Save the facts worth keeping', text: ['Before the session ends, your code extracts the lasting facts and writes them to a store.', 'The store lives outside the model.'], learn: 2 },
+      { label: 'Read', tag: 'watch', title: 'Search the store, add what matches', text: ['On Friday your code searches the store with the new question.', 'Matching facts go into the context before the model is called.'], learn: 3 },
+      { label: 'Two kinds', tag: 'key', title: 'Short-term and long-term', text: ['Short-term: the messages of this session. Gone when it ends.', 'Long-term: saved facts, searched when needed.'],
+        callout: { kind: 'key', text: 'Long-term memory is RAG over notes the agent wrote itself.' } },
+      { label: 'Try it', tag: 'try', title: 'Your turn', text: ['Ask both questions and see which facts are recalled for each.', 'Then switch memory off.'], try: true },
+      { label: 'Recap', tag: 'recap', title: 'Agent memory', text: ['<b>Short-term:</b> the context of the current session.', '<b>Long-term:</b> a store outside the model.', '<b>Write:</b> save facts worth keeping.', '<b>Read:</b> search, then add matches to the context.'] },
+    ],
+    scene: { init, enter: reset, draw, controls },
+  });
+})();
+
+</script>
+<script>/* ---- js/player.js ---- */
+/* Lesson player.
+   A lesson file calls LB.lesson({...}) with:
+     id, module (number), order, title, blurb, minutes, level, learn: [..],
+     metrics: [{k, label}],
+     steps: [{label, tag, title, text: [..], callout: {kind, title, text}, changes: [[kind, text]],
+              metrics: {k: value | [value, kind]}, learn: index | [indexes], try: true}],
+     scene: { init(S), enter(S, i, prev), draw(ctx, S), controls(box, S), pointer(type, x, y, S) }
+   The scene draws in world units (S.W x S.H = 1000 x 700). S.step is the current step (0-based), S.t the seconds
+   since the step began, S.ease(key, target, rate) smooths any number between steps, S.pop(key, on) gives a 0..1
+   appear value, S.at(t0, dur) a 0..1 progress inside the step, S.metric(k, value, kind) sets a live status chip,
+   S.fs(size) enlarges text on small screens, S.vars is free scene state. */
+(function () {
+  'use strict';
+  const { h } = LB;
+  const W = 1000, H = 700;
+  const lessons = LB.lessons || (LB.lessons = []);
+  LB.lesson = (def) => lessons.push(def);
+  const MODULES = () => LB.COURSE || [];
+  const TAGS = { setup: 'Setup', watch: 'Watch', problem: 'Problem', key: 'Key step', fix: 'Fix', life: 'Real life', try: 'Your turn', recap: 'Recap' };
+  const ICON = {
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    replay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    chev: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l4 4-4 4"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/></svg>',
+    life: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>',
+    soundOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+    soundOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+    formula: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h6M7 5v6M14 7h6M14 17h6M5 15l4 4M9 15l-4 4"/></svg>',
+  };
+  const CALLOUT_TITLE = { key: 'Key idea', warn: 'Watch out', life: 'In real life', formula: 'Formula' };
+  const $ = (id) => document.getElementById(id);
+
+  let L = null, idx = 0, S = null, paused = false, lastNow = 0;
+  let ctx = null, dpr = 1, cw = 0, ch = 0, bg = null, bgKey = '';
+  let progress = { done: {} };
+  // the book: which day this page is, and its neighbours (set in course.js)
+  const BOOK = LB.BOOK || { day: 1, key: 'la-d1', days: [] };
+  const dayUrl = (n) => (/\/dist\//.test(location.pathname) ? `../../day${n}/dist/live-agents-day${n}.html` : `../day${n}/index.html`);
+  const dayInfo = (n) => BOOK.days.find((d) => d[0] === n);
+  function buildDays() {
+    const box = $('days');
+    if (!box || BOOK.days.length < 2) return;
+    box.innerHTML = '';
+    BOOK.days.forEach(([n, title]) => {
+      const cur = n === BOOK.day;
+      box.append(h(cur ? 'span' : 'a', { class: 'day' + (cur ? ' cur' : ''), href: cur ? null : dayUrl(n), title: `Day ${n}: ${title}` },
+        h('b', { text: 'Day ' + n }), h('i', { text: title })));
+    });
+  }
+  const metricEls = {};
+  let shownMetrics = {};
+
+  /* ---------- storage (optional convenience) ---------- */
+  function loadProgress() {
+    try { const p = JSON.parse(localStorage.getItem(BOOK.key) || 'null'); if (p && p.done) progress = p; } catch (_) {}
+  }
+  function saveProgress() {
+    try { localStorage.setItem(BOOK.key, JSON.stringify(progress)); } catch (_) {}
+  }
+
+  /* ---------- scene state ---------- */
+  function makeS(lesson) {
+    const eased = new Map();
+    const s = {
+      W, H, step: 0, t: 0, time: 0, dt: 0, snap: false, vars: {}, lesson, sc: 1, mv: {},
+      ease(key, target, rate = 5) {
+        let v = eased.get(key);
+        if (v === undefined || s.snap) { eased.set(key, target); return target; }
+        v += (target - v) * (1 - Math.exp(-rate * s.dt));
+        if (Math.abs(target - v) < 1e-4 * (1 + Math.abs(target))) v = target;
+        eased.set(key, v);
+        return v;
+      },
+      /** linear approach at `speed` units per second (good for temperatures and counters) */
+      approach(key, target, speed) {
+        let v = eased.get(key);
+        if (v === undefined || s.snap) { eased.set(key, target); return target; }
+        const d = target - v, m = speed * s.dt;
+        v = Math.abs(d) <= m ? target : v + Math.sign(d) * m;
+        eased.set(key, v);
+        return v;
+      },
+      pop(key, on, rate = 7) {
+        const was = s.popOn.get(key);
+        s.popOn.set(key, !!on);
+        // at most six automatic pops per step, so a step that reveals many labels never turns into a rattle
+        if (on && was === false && !s.snap && !paused && !s.popPlayed.has(key) && s.popPlayed.size < 6) {
+          s.popPlayed.add(key);
+          LB.audio.play('pop', { gap: 0.09, vol: 0.8 });
+        }
+        return s.ease('pop:' + key, on ? 1 : 0, rate);
+      },
+      at(t0, dur) { return LB.clamp((s.t - t0) / (dur || 1), 0, 1); },
+      metric(k, v, kind) { s.mv[k] = [v, kind]; },
+      /* sound: one-shots are skipped while snapping or paused; ambients fade out when not called */
+      sfx(name, o) { if (!s.snap && !paused) LB.audio.play(name, o); },
+      cue(key, t0, name, o) {
+        if (s.snap || paused || s.cues.has(key) || s.t < t0) return;
+        s.cues.add(key);
+        if (s.t - t0 < 0.6) LB.audio.play(name, o);
+      },
+      when(key, cond, name, o) {
+        const was = s.edges.get(key);
+        s.edges.set(key, !!cond);
+        if (cond && was === false && !s.snap && !paused) LB.audio.play(name, o);
+      },
+      ambient(name, level = 1) { if (!s.snap && !paused && level > 0) LB.audio.ambient(name, level); },
+      cues: new Set(), edges: new Map(), popOn: new Map(), popPlayed: new Set(),
+      fs(size) { return size * LB.clamp(0.62 / s.sc, 1, 1.45); },
+      get isTry() { return !!(lesson.steps[s.step] && lesson.steps[s.step].try); },
+    };
+    return s;
+  }
+
+  /* ---------- shell ---------- */
+  function buildCourse() {
+    buildDays();
+    const list = $('course-list');
+    list.innerHTML = '';
+    const byId = Object.fromEntries(lessons.map((l) => [l.id, l]));
+    let total = 0;
+    MODULES().forEach((m) => {
+      const ls = m.lessons.map((id) => byId[id]).filter(Boolean);
+      if (!ls.length) return;
+      total += ls.length;
+      const wrap = h('div', { class: 'mod', 'data-group': m.group, 'data-mod': m.n });
+      const done = ls.filter((l) => progress.done[l.id]).length;
+      const btn = h('button', { type: 'button', class: 'mod-btn', 'aria-expanded': 'false' },
+        h('span', { class: 'chev', html: ICON.chev }), h('span', { class: 'sq' }), h('span', { class: 'nm', text: `${m.n}. ${m.title}` }), h('span', { class: 'ct', text: `${done}/${ls.length}` }));
+      btn.addEventListener('click', () => { wrap.classList.toggle('open'); btn.setAttribute('aria-expanded', String(wrap.classList.contains('open'))); });
+      const ul = h('ul', { class: 'mod-lessons' });
+      ls.forEach((l) => {
+        ul.append(h('li', { class: progress.done[l.id] ? 'done' : '' },
+          h('a', { href: `#${l.id}-1`, 'data-id': l.id }, h('span', { class: 'tick' }), h('span', { text: l.title }))));
+      });
+      wrap.append(btn, ul);
+      list.append(wrap);
+    });
+    const doneAll = lessons.filter((l) => progress.done[l.id]).length;
+    $('prog-n').textContent = `${doneAll} / ${total}`;
+    $('prog-bar').style.width = total ? (100 * doneAll) / total + '%' : '0';
+    $('lesson-count').textContent = `${total} lessons`;
+    markCourse();
+  }
+  function markCourse() {
+    document.querySelectorAll('.mod-lessons a').forEach((a) => {
+      const on = L && a.dataset.id === L.id;
+      a.setAttribute('aria-current', on ? 'page' : 'false');
+      if (on) {
+        const mod = a.closest('.mod');
+        if (!mod.classList.contains('open')) { mod.classList.add('open'); mod.querySelector('.mod-btn').setAttribute('aria-expanded', 'true'); }
+      }
+    });
+  }
+
+  function ordered() {
+    const order = [];
+    MODULES().forEach((m) => m.lessons.forEach((id) => { const l = lessons.find((x) => x.id === id); if (l) order.push(l); }));
+    lessons.forEach((l) => { if (!order.includes(l)) order.push(l); });
+    return order;
+  }
+
+  function buildLessonUI() {
+    const mod = MODULES().find((m) => m.lessons.includes(L.id)) || { n: '', title: '', group: 'matter', lessons: [L.id] };
+    document.getElementById('app').setAttribute('data-group', mod.group);
+    const inMod = mod.lessons.filter((id) => lessons.some((l) => l.id === id));
+    const pos = inMod.indexOf(L.id) + 1;
+    $('lesson-head').innerHTML = '';
+    $('lesson-head').append(
+      h('div', { class: 'crumbs', html: `<b>${mod.n}. ${mod.title}</b> / Lesson ${pos} of ${inMod.length}` }),
+      h('div', { class: 'head-row' },
+        h('h1', { text: L.title }),
+        h('div', { class: 'meta' },
+          h('span', { class: 'chip t', text: `${L.minutes || 5} min` }),
+          h('span', { class: 'chip l', text: L.level || 'Beginner' }),
+          h('span', { class: 'chip s', text: `${L.steps.length} steps` }))),
+      h('p', { class: 'blurb', html: L.blurb || '' }));
+    // metrics
+    const mbox = $('metrics');
+    mbox.innerHTML = '';
+    for (const k in metricEls) delete metricEls[k];
+    shownMetrics = {};
+    (L.metrics || []).forEach((m) => {
+      const v = h('span', { class: 'v', text: '—' });
+      const el = h('div', { class: 'metric' }, h('span', { class: 'k', html: m.label }), v);
+      metricEls[m.k] = { el, v };
+      mbox.append(el);
+    });
+    // timeline
+    const tl = $('tl');
+    tl.innerHTML = '';
+    L.steps.forEach((st, i) => {
+      const b = h('button', { type: 'button', class: 'tl-step', 'aria-label': `Step ${i + 1}: ${st.label}` },
+        h('span', { class: 'tl-dot', text: String(i + 1) }), h('span', { class: 'tl-name', text: st.label }));
+      b.addEventListener('click', () => go(L, i));
+      tl.append(b);
+    });
+    // learn list
+    const ul = $('learn');
+    ul.innerHTML = '';
+    (L.learn || []).forEach((t) => ul.append(h('li', null, h('span', { html: t }))));
+    // try box
+    const tb = $('try');
+    tb.innerHTML = '';
+    tb.hidden = true;
+    S.controlsBuilt = false;
+    document.title = `${L.title} · Live Agents`;
+    markCourse();
+  }
+
+  function renderStep() {
+    const st = L.steps[idx];
+    const card = $('step-card');
+    card.innerHTML = '';
+    const tagKey = st.tag || 'watch';
+    card.append(h('div', { class: 'step-top' },
+      h('span', { class: 'step-n', text: `STEP ${idx + 1} / ${L.steps.length}` }),
+      h('span', { class: 'tag ' + tagKey, text: TAGS[tagKey] || tagKey })));
+    card.append(h('h2', { html: st.title }));
+    const tx = h('div', { class: 'step-text' });
+    (st.text || []).forEach((p) => tx.append(h('p', { html: p })));
+    card.append(tx);
+    if (st.callout) {
+      const k = st.callout.kind || 'key';
+      card.append(h('div', { class: 'callout ' + k },
+        h('span', { class: 'ic', html: ICON[k] || ICON.key }),
+        h('span', { class: 'ct', text: st.callout.title || CALLOUT_TITLE[k] || '' }),
+        h('span', { class: 'cx', html: st.callout.text })));
+    }
+    if (st.changes && st.changes.length) {
+      card.append(h('div', { class: 'changes' }, h('h4', { text: 'What changes' }),
+        h('ul', null, st.changes.map(([kind, text]) => h('li', { class: kind }, h('span', { html: text }))))));
+    }
+    const nav = navButtons();
+    // Back and Next sit under the scene, at the end of the reading path
+    const fn = $('flow-nav');
+    fn.innerHTML = '';
+    fn.append(nav.back, h('div', { class: 'keys', html: '<kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause' }), nav.next);
+    const m = navButtons();
+    const mnav = $('mnav');
+    mnav.innerHTML = '';
+    mnav.append(m.back, m.next);
+    $('tl-pos').textContent = `Step ${idx + 1} of ${L.steps.length}`;
+    document.querySelectorAll('.tl-step').forEach((b, i) => {
+      b.classList.toggle('past', i < idx);
+      b.classList.toggle('cur', i === idx);
+      b.setAttribute('aria-current', i === idx ? 'step' : 'false');
+    });
+    const cur = document.querySelector('.tl-step.cur');
+    if (cur && cur.scrollIntoView) {
+      const tr = $('tl');
+      tr.scrollLeft = Math.max(0, cur.offsetLeft - tr.clientWidth / 2 + cur.clientWidth / 2);
+    }
+    // learn ticks
+    const on = new Set();
+    for (let j = 0; j <= idx; j++) {
+      const lv = L.steps[j].learn;
+      if (lv != null) [].concat(lv).forEach((x) => on.add(x));
+    }
+    if (idx === L.steps.length - 1) (L.learn || []).forEach((_, i) => on.add(i));
+    document.querySelectorAll('#learn li').forEach((li, i) => li.classList.toggle('on', on.has(i)));
+    // try box
+    const tb = $('try');
+    if (st.try) {
+      if (!S.controlsBuilt && L.scene.controls) {
+        tb.append(h('span', { class: 'try-label', text: 'Your turn' }));
+        L.scene.controls(tb, S);
+        S.controlsBuilt = true;
+      }
+      tb.hidden = !S.controlsBuilt;
+    } else tb.hidden = true;
+    $('cv').setAttribute('aria-label', `${L.title}, step ${idx + 1}: ${st.title.replace(/<[^>]+>/g, '')}`);
+  }
+
+  function navButtons() {
+    const order = ordered();
+    const li = order.indexOf(L);
+    const back = h('button', { type: 'button', class: 'btn back', html: `${ICON.back}<span>Back</span>` });
+    const atStart = idx === 0 && li === 0;
+    const pd = dayInfo(BOOK.day - 1), nd = dayInfo(BOOK.day + 1);
+    if (atStart && pd) {
+      back.innerHTML = `${ICON.back}<span>Day ${pd[0]}</span>`;
+      back.title = `Day ${pd[0]}: ${pd[1]}`;
+      back.addEventListener('click', () => { location.href = dayUrl(pd[0]); });
+    } else {
+      if (atStart) back.disabled = true;
+      back.addEventListener('click', prev);
+    }
+    let label;
+    if (idx < L.steps.length - 1) label = `Next: ${L.steps[idx + 1].label}`;
+    else if (li < order.length - 1) label = `Next lesson: ${order[li + 1].title}`;
+    else label = nd ? `Next: Day ${nd[0]} · ${nd[1]}` : 'All days complete';
+    const next = h('button', { type: 'button', class: 'btn next', html: `<span>${label}</span>${ICON.next}` });
+    const atEnd = idx === L.steps.length - 1 && li === order.length - 1;
+    if (atEnd && nd) next.addEventListener('click', () => { location.href = dayUrl(nd[0]); });
+    else {
+      if (atEnd) next.disabled = true;
+      next.addEventListener('click', nextStep);
+    }
+    return { back, next };
+  }
+
+  /* ---------- metrics ---------- */
+  function computeMetrics() {
+    const vals = {};
+    for (let j = 0; j <= idx; j++) {
+      const m = L.steps[j].metrics;
+      if (m) for (const k in m) vals[k] = Array.isArray(m[k]) ? m[k] : [m[k], ''];
+    }
+    for (const k in S.mv) vals[k] = S.mv[k];
+    return vals;
+  }
+  function updateMetrics() {
+    const vals = computeMetrics();
+    for (const k in metricEls) {
+      const [v, kind] = vals[k] || ['—', ''];
+      const key = v + '|' + (kind || '');
+      if (shownMetrics[k] === key) continue;
+      const first = shownMetrics[k] === undefined;
+      const oldKind = first ? null : shownMetrics[k].split('|')[1];
+      shownMetrics[k] = key;
+      if (!first && (kind || '') !== oldKind && kind && performance.now() - navAt > 400) {
+        LB.audio.play(kind === 'good' ? 'good' : kind === 'bad' ? 'bad' : 'warn', { gap: 0.35 });
+      }
+      const m = metricEls[k];
+      m.v.innerHTML = v;
+      m.el.className = 'metric' + (kind ? ' ' + kind : '');
+      if (!first) { void m.el.offsetWidth; m.el.classList.add('flash'); }
+    }
+  }
+
+  /* ---------- navigation ---------- */
+  let navAt = 0;
+  function go(lesson, i, opts = {}) {
+    i = LB.clamp(i, 0, lesson.steps.length - 1);
+    const newLesson = lesson !== L;
+    let prevIdx = idx;
+    if (L && !opts.silent) {
+      const st = lesson.steps[i];
+      const sound = newLesson ? 'whoosh' : st.try ? 'chime' : i < idx ? 'back' : 'tick';
+      LB.audio.play(sound, { gap: 0.06 });
+    }
+    navAt = performance.now();
+    if (newLesson) {
+      L = lesson;
+      S = makeS(L);
+      buildLessonUI();
+      if (L.scene.init) L.scene.init(S);
+      prevIdx = i > 0 ? i - 1 : -1;
+      if (i > 0) { S.step = i - 1; snapFrame(); }
+    } else if (i !== idx + 1) {
+      // a jump or a step back: start from the state just before step i, then play step i itself
+      const from = Math.max(0, i - 1);
+      S.step = from;
+      if (L.scene.enter) L.scene.enter(S, from, idx);
+      snapFrame();
+      prevIdx = from === i ? -1 : from;
+    }
+    idx = i;
+    S.step = i;
+    S.t = 0;
+    S.mv = {};
+    S.cues.clear();
+    S.popPlayed.clear();
+    if (L.scene.enter) L.scene.enter(S, i, prevIdx);
+    renderStep();
+    if (i === L.steps.length - 1 && !progress.done[L.id]) {
+      progress.done[L.id] = true;
+      saveProgress();
+      buildCourse();
+      LB.audio.play('success', { delay: 0.15 });
+    }
+    const hash = `#${L.id}-${i + 1}`;
+    if (location.hash !== hash && !opts.fromHash) {
+      try { history.replaceState(null, '', hash); } catch (_) { location.hash = hash; }
+    }
+    updateMetrics();
+    closeMenu();
+  }
+  function snapFrame() {
+    S.snap = true;
+    S.dt = 0;
+    drawFrame();
+    S.snap = false;
+  }
+  function nextStep() {
+    if (idx < L.steps.length - 1) return go(L, idx + 1);
+    const order = ordered(), li = order.indexOf(L);
+    if (li < order.length - 1) go(order[li + 1], 0);
+  }
+  function prev() {
+    if (idx > 0) return go(L, idx - 1);
+    const order = ordered(), li = order.indexOf(L);
+    if (li > 0) go(order[li - 1], order[li - 1].steps.length - 1);
+  }
+  function replay() {
+    if (idx > 0) {
+      const keep = idx;
+      S.step = idx - 1;
+      if (L.scene.enter) L.scene.enter(S, idx - 1, idx);
+      snapFrame();
+      idx = keep;
+    }
+    S.step = idx;
+    S.t = 0;
+    S.mv = {};
+    S.cues.clear();
+    S.popPlayed.clear();
+    if (L.scene.enter) L.scene.enter(S, idx, idx - 1);
+    LB.audio.play('back', { gap: 0.06 });
+    setPaused(false);
+  }
+  function setPaused(p) {
+    if (p !== paused && S) LB.audio.play('click');
+    paused = p;
+    $('pause').innerHTML = p ? `${ICON.play}<span>Play</span>` : `${ICON.pause}<span>Pause</span>`;
+    $('pause').setAttribute('aria-pressed', String(p));
+  }
+  function route() {
+    const m = (location.hash || '').match(/^#([a-z0-9-]+?)-(\d+)$/i);
+    const order = ordered();
+    if (!order.length) return;
+    let lesson = order[0], i = 0;
+    if (m) {
+      const l = lessons.find((x) => x.id === m[1]);
+      if (l) { lesson = l; i = parseInt(m[2], 10) - 1; }
+    }
+    if (lesson === L && i === idx) return;
+    go(lesson, i, { fromHash: true, silent: !L });
+  }
+  function openMenu() { $('app').classList.add('menu-open'); }
+  function closeMenu() { $('app').classList.remove('menu-open'); }
+
+  /* ---------- drawing ---------- */
+  function fit() {
+    const st = $('stage');
+    const w = st.clientWidth, hh = st.clientHeight;
+    const d = Math.min(2, window.devicePixelRatio || 1);
+    if (w === cw && hh === ch && d === dpr) return;
+    cw = w; ch = hh; dpr = d;
+    const cv = $('cv');
+    cv.width = Math.max(1, Math.round(w * d));
+    cv.height = Math.max(1, Math.round(hh * d));
+  }
+  function background() {
+    const key = `${cw}x${ch}x${dpr}x${LB.isDark()}`;
+    if (bg && bgKey === key) return bg;
+    bgKey = key;
+    bg = document.createElement('canvas');
+    bg.width = Math.max(1, Math.round(cw * dpr));
+    bg.height = Math.max(1, Math.round(ch * dpr));
+    const g = bg.getContext('2d');
+    g.scale(dpr, dpr);
+    g.fillStyle = LB.color('stage');
+    g.fillRect(0, 0, cw, ch);
+    g.fillStyle = LB.color('dot');
+    for (let y = 12; y < ch; y += 22) for (let x = 12; x < cw; x += 22) g.fillRect(x, y, 2, 2);
+    return bg;
+  }
+  function drawFrame() {
+    if (!L || !ctx) return;
+    fit();
+    if (!cw || !ch) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(background(), 0, 0);
+    const sc = Math.min(cw / W, ch / H);
+    const ox = (cw - W * sc) / 2, oy = (ch - H * sc) / 2;
+    S.sc = sc; S.ox = ox; S.oy = oy;
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+    try {
+      L.scene.draw(ctx, S);
+    } catch (e) {
+      if (!S.err) { S.err = true; console.error('[lesson]', L.id, e); }
+    }
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0;
+    lastNow = now;
+    if (LB.audio) LB.audio.frame(dt);
+    if (!S || document.hidden) return;
+    S.dt = paused ? 0 : dt;
+    if (!paused) { S.t += dt; S.time += dt; }
+    drawFrame();
+    updateMetrics();
+  }
+
+  /* ---------- input ---------- */
+  function worldPoint(e) {
+    const r = $('cv').getBoundingClientRect();
+    return [(e.clientX - r.left - S.ox) / S.sc, (e.clientY - r.top - S.oy) / S.sc];
+  }
+  function bindPointer() {
+    const cv = $('cv');
+    let down = false;
+    cv.addEventListener('pointerdown', (e) => {
+      if (!S || !L.scene.pointer) return;
+      const [x, y] = worldPoint(e);
+      if (L.scene.pointer('down', x, y, S) === false) return;
+      down = true;
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!S || !L.scene.pointer) return;
+      const [x, y] = worldPoint(e);
+      const r = L.scene.pointer(down ? 'drag' : 'hover', x, y, S);
+      cv.style.cursor = r === 'grab' ? 'grab' : r === 'pointer' ? 'pointer' : down ? 'grabbing' : 'default';
+    });
+    const up = (e) => {
+      if (!down) return;
+      down = false;
+      const [x, y] = worldPoint(e);
+      if (L.scene.pointer) L.scene.pointer('up', x, y, S);
+    };
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', up);
+  }
+  function bindKeys() {
+    document.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); nextStep(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+      else if (e.key === 'r' || e.key === 'R') replay();
+      else if (e.key === ' ' && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); setPaused(!paused); }
+      else if (e.key === 'Escape') closeMenu();
+    });
+  }
+  function bindSound() {
+    const b = $('sound-btn');
+    const show = () => {
+      const m = LB.audio.isMuted();
+      b.innerHTML = m ? ICON.soundOff : ICON.soundOn;
+      b.setAttribute('aria-label', m ? 'Sound is off. Turn sound on' : 'Sound is on. Turn sound off');
+      b.setAttribute('aria-pressed', String(!m));
+      b.title = m ? 'Sound off' : 'Sound on';
+    };
+    show();
+    b.addEventListener('click', () => {
+      LB.audio.setMuted(!LB.audio.isMuted());
+      show();
+      LB.audio.play('click');
+    });
+    const tb = $('try');
+    tb.addEventListener('click', (e) => { if (e.target.closest('button')) LB.audio.play('click', { gap: 0.05 }); });
+    tb.addEventListener('input', (e) => { if (e.target.type === 'range') LB.audio.play('slide', { gap: 0.05 }); });
+    $('replay').addEventListener('pointerdown', LB.audio.unlock);
+  }
+  function bindTheme() {
+    const b = $('theme-btn');
+    const label = () => {
+      const t = document.documentElement.getAttribute('data-theme');
+      b.textContent = t === 'dark' ? 'Dark' : t === 'light' ? 'Light' : 'Auto';
+      b.setAttribute('aria-label', 'Colour theme: ' + b.textContent);
+    };
+    try {
+      const saved = localStorage.getItem('lb-theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+    } catch (_) {}
+    label();
+    b.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === null ? (LB.isDark() ? 'light' : 'dark') : cur === 'light' ? 'dark' : null;
+      if (next) document.documentElement.setAttribute('data-theme', next);
+      else document.documentElement.removeAttribute('data-theme');
+      try { next ? localStorage.setItem('lb-theme', next) : localStorage.removeItem('lb-theme'); } catch (_) {}
+      label();
+    });
+    LB.onTheme(() => { bgKey = ''; shownMetrics = {}; });
+  }
+
+  function start() {
+    loadProgress();
+    ctx = $('cv').getContext('2d');
+    $('menu-btn').innerHTML = ICON.menu;
+    $('menu-btn').addEventListener('click', openMenu);
+    $('scrim').addEventListener('click', closeMenu);
+    $('replay').innerHTML = `${ICON.replay}<span>Replay</span>`;
+    $('replay').addEventListener('click', replay);
+    $('pause').addEventListener('click', () => setPaused(!paused));
+    setPaused(false);
+    bindTheme();
+    bindSound();
+    bindKeys();
+    bindPointer();
+    buildCourse();
+    window.addEventListener('hashchange', route);
+    new ResizeObserver(() => { fit(); drawFrame(); }).observe($('stage'));
+    route();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawFrame());
+    requestAnimationFrame(frame);
+    LB.player = { go: (id, i) => go(lessons.find((l) => l.id === id), i), lessons, get S() { return S; }, get L() { return L; }, get idx() { return idx; } };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else setTimeout(start, 0);
+})();
+
+</script>
+
+</body>
+</html>

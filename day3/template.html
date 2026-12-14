@@ -1,0 +1,66 @@
+<title>Live Agents Day 3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Agentic AI, day 3, as short interactive lessons: routing, planning, reflection and LangGraph.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/*CSS*/
+</style>
+
+<div class="app" id="app" data-group="matter">
+  <header class="topbar">
+    <button class="icon-btn" id="menu-btn" type="button" aria-label="Open the course menu"></button>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 4"/><circle cx="16" cy="5.5" r="3.6" fill="#9cc7f2" stroke="currentColor" stroke-width="1.6"/><circle cx="26.5" cy="16" r="3" fill="#ffffff" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="26.5" r="3" fill="#b9e3c9" stroke="currentColor" stroke-width="1.6"/><circle cx="5.5" cy="16" r="3" fill="#f6d58f" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span>Live Agents</span>
+      <small>Agentic AI · Day 3</small>
+    </div>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="sound-btn" type="button" aria-pressed="false"></button>
+    <button class="icon-btn theme-btn" id="theme-btn" type="button">Auto</button>
+  </header>
+
+  <div class="main">
+    <aside class="course" id="course" aria-label="Course">
+      <nav class="days" id="days" aria-label="Days"></nav>
+      <div class="course-head">Agent patterns <span id="lesson-count"></span></div>
+      <nav class="course-list" id="course-list"></nav>
+      <div class="learn-card">
+        <h3>You'll learn</h3>
+        <ul id="learn"></ul>
+      </div>
+      <div class="progress">
+        <div class="row"><span>PROGRESS</span><span id="prog-n">0 / 0</span></div>
+        <div class="bar"><i id="prog-bar"></i></div>
+      </div>
+    </aside>
+
+    <section class="lesson" aria-label="Lesson">
+      <div class="lesson-head" id="lesson-head"></div>
+      <div class="step-card" id="step-card" aria-live="polite"></div>
+      <div class="stage-card">
+        <div class="stage-top">
+          <div class="metrics" id="metrics" aria-live="polite"></div>
+          <div class="tools">
+            <button class="tool" id="replay" type="button" title="Replay this step (R)"></button>
+            <button class="tool" id="pause" type="button" title="Pause or play (Space)"></button>
+          </div>
+        </div>
+        <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Lesson animation"></canvas></div>
+        <div class="try-box" id="try" hidden></div>
+        <div class="timeline">
+          <div class="tl-head">In this lesson <span id="tl-pos"></span></div>
+          <div class="tl-track" id="tl"></div>
+          <div class="flow-nav" id="flow-nav"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <nav class="mnav" id="mnav" aria-label="Step navigation"></nav>
+  <div class="scrim" id="scrim"></div>
+</div>
+
+<!--SCRIPTS-->
